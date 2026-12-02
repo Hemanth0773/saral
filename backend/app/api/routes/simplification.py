@@ -4,8 +4,11 @@ Handles LLM-based text simplification endpoints.
 """
 
 import asyncio
+from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends, Request
+from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.schemas.simplification import SimplificationRequest, SimplificationResponse
@@ -13,10 +16,42 @@ from app.schemas.document import ErrorResponse
 from app.services import llm_service, validation_service
 from app.services import extraction_service, readability_service, summary_service
 from app.services.document_service import generate_document_id
+from app.services import history_service, auth_service
+from app.db.database import get_db
 
 logger = get_logger(__name__)
 
 router = APIRouter()
+
+
+async def get_optional_user_id(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> Optional[str]:
+    """
+    Dependency to get the current authenticated user's ID if available.
+    Returns None if not authenticated (for anonymous/extension usage).
+    """
+    token = request.cookies.get("access_token")
+    if not token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            token = auth_header[7:]
+
+    if not token:
+        return None
+
+    try:
+        payload = auth_service.verify_access_token(token)
+        user_id = payload["sub"]
+    except auth_service.TokenError:
+        return None
+
+    user = auth_service.get_user_by_id(db, user_id)
+    if not user or not user.is_active:
+        return None
+
+    return user_id
 
 
 @router.post(
@@ -45,7 +80,11 @@ CRITICAL PRESERVATION REQUIREMENTS:
 
 The simplification aims for the specified reading grade level (default: 5) while maintaining original meaning and facts.""",
 )
-async def simplify_document(request: SimplificationRequest) -> dict:
+async def simplify_document(
+    request: SimplificationRequest,
+    user_id: Optional[str] = Depends(get_optional_user_id),
+    db: Session = Depends(get_db),
+) -> dict:
     """
     Simplify government document text using LLM.
 
@@ -260,32 +299,38 @@ async def simplify_document(request: SimplificationRequest) -> dict:
         # Record processing history if database is enabled
         if settings.USE_DATABASE:
             try:
-                from app.db.database import SessionLocal
-                from app.services import history_service
+                validation_warnings = None
+                if not response_data["validation_passed"]:
+                    validation_warnings = [
+                        {"message": msg} for msg in response_data.get("validation_failures", [])
+                    ]
 
-                db_session = SessionLocal()
-                try:
-                    validation_warnings = None
-                    if not response_data["validation_passed"]:
-                        validation_warnings = [
-                            {"message": msg} for msg in response_data.get("validation_failures", [])
-                        ]
+                # Extract structured info for instant_summary and important_facts
+                instant_summary = response_data.get("instant_summary", [])
+                important_facts = response_data.get("preserved_facts", [])
 
-                    history_service.record_history(
-                        db=db_session,
-                        document_id=document_id,
-                        processing_status="completed",
-                        original_language="en",
-                        selected_language="en",
-                        readability_target_grade=float(request.target_grade_level),
-                        simplified_text=response_data.get("simplified_text"),
-                        validation_status="PASS" if response_data["validation_passed"] else "FAIL",
-                        validation_warnings=validation_warnings,
-                        processing_time_ms=response_data.get("processing_time_ms"),
-                        text_length=len(request.text),
-                    )
-                finally:
-                    db_session.close()
+                history_service.record_history(
+                    db=db,
+                    user_id=user_id,  # None for anonymous users
+                    document_id=document_id,
+                    processing_status="completed",
+                    original_language="en",
+                    selected_language="en",
+                    readability_target_grade=float(request.target_grade_level),
+                    readability_original_grade=response_data.get("readability", {}).get("original", {}).get("flesch_kincaid_grade"),
+                    readability_simplified_grade=response_data.get("readability", {}).get("simplified", {}).get("flesch_kincaid_grade"),
+                    readability_target_achieved=response_data.get("readability", {}).get("target_achieved"),
+                    simplified_text=response_data.get("simplified_text"),
+                    original_text=request.text,
+                    instant_summary=instant_summary,
+                    important_facts=important_facts,
+                    validation_status="PASS" if response_data["validation_passed"] else "FAIL",
+                    validation_warnings=validation_warnings,
+                    processing_time_ms=response_data.get("processing_time_ms"),
+                    text_length=len(request.text),
+                    word_count=len(request.text.split()),
+                    source_type="text",
+                )
             except Exception as db_error:
                 logger.warning(f"Failed to record history for document_id={document_id}: {str(db_error)}")
 

@@ -68,6 +68,88 @@ def _response_headers(response: Any) -> Any:
     return getattr(response, "headers", None)
 
 
+def _parse_json_response(text: str) -> Any:
+    """
+    Parse a JSON object out of a model response.
+
+    Models asked for JSON sometimes wrap it in a ```json code fence or add a
+    short sentence before/after it. A strict json.loads on the raw text then
+    fails and the structured result is lost. This strips a surrounding fence,
+    slices the outermost object and parses that, raising json.JSONDecodeError
+    only when no JSON object can be recovered.
+    """
+    candidate = text.strip()
+
+    fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", candidate, re.DOTALL | re.IGNORECASE)
+    if fence:
+        candidate = fence.group(1).strip()
+
+    start = candidate.find("{")
+    end = candidate.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        candidate = candidate[start:end + 1]
+
+    return json.loads(candidate)
+
+
+def _normalize_structured_sections(structured: Dict[str, Any],
+                                   original_text: str,
+                                   simplified_text: str) -> List[Dict[str, Any]]:
+    """
+    Normalize and validate sections from structured simplification output.
+
+    Ensures each section has the required fields (title, original_text, simplified_text)
+    as required by the SimplificationSection schema. Sections missing required
+    fields are either fixed (if possible) or dropped.
+
+    Args:
+        structured: Parsed structured result from LLM
+        original_text: Original source text (for fallback)
+        simplified_text: Simplified text (for fallback)
+
+    Returns:
+        List of validated section dictionaries
+    """
+    raw_sections = structured.get("sections", [])
+    if not isinstance(raw_sections, list):
+        return []
+
+    validated_sections = []
+    for idx, section in enumerate(raw_sections):
+        if not isinstance(section, dict):
+            continue
+
+        # Extract fields with defaults
+        title = section.get("title", "")
+        original_text_section = section.get("original_text", "")
+        simplified_text_section = section.get("simplified_text", "")
+        grade_improvement = section.get("grade_level_improvement")
+
+        # Validate required fields
+        if not original_text_section or not simplified_text_section:
+            # Try to extract from the full text if missing
+            # This is a best-effort attempt; if we can't recover, skip the section
+            logger.warning(
+                f"Section {idx} missing required fields (original_text='{bool(original_text_section)}', "
+                f"simplified_text='{bool(simplified_text_section)}'), attempting recovery"
+            )
+
+            # If we have the full original and simplified texts, we could attempt to
+            # split them by sections, but that's complex. For now, skip invalid sections.
+            if not original_text_section and not simplified_text_section:
+                logger.warning(f"Skipping section {idx}: missing both original_text and simplified_text")
+                continue
+
+        validated_sections.append({
+            "title": title or f"Section {len(validated_sections) + 1}",
+            "original_text": original_text_section or original_text,
+            "simplified_text": simplified_text_section or simplified_text,
+            "grade_level_improvement": grade_improvement if isinstance(grade_improvement, int) else None,
+        })
+
+    return validated_sections
+
+
 class LLMProvider:
     """Abstract base class for LLM providers"""
 
@@ -112,9 +194,29 @@ class LLMProvider:
         """
         raise NotImplementedError("Subclasses must implement generate_structured_simplification")
 
-    def _get_system_prompt(self) -> str:
-        """Get the system prompt for simplification"""
-        return """You are a government document simplification assistant. Your task is to simplify complex government document text to make it more accessible while preserving all critical factual information.
+    def _get_system_prompt(self, structured: bool = False) -> str:
+        """Get the system prompt for simplification.
+
+        When ``structured`` is True the format instructions ask for a single
+        JSON object instead of plain text/Markdown, so the model is not given
+        two conflicting instructions (return only simplified text *and* return
+        JSON).
+        """
+        if structured:
+            format_instructions = (
+                "- Return ONLY one JSON object that matches the requested schema.\\n"
+                "- Do not wrap the JSON in Markdown code fences and do not add any commentary.\\n"
+                "- Use clear, plain language appropriate for the target grade level."
+            )
+        else:
+            format_instructions = (
+                "- Return only the simplified text without commentary.\\n"
+                "- Preserve all important factual information exactly as it appears.\\n"
+                "- Keep every condition, exception, qualifier and obligation from the source.\\n"
+                "- Use Markdown for headings (###), bold (**text**) and lists (- or 1.) where they help the reader.\\n"
+                "- Use clear, plain language appropriate for the target grade level."
+            )
+        return f"""You are a government document simplification assistant. Your task is to simplify complex government document text to make it more accessible while preserving all critical factual information.
 
 CRITICAL RULES:
 1. NEVER invent new information or facts.
@@ -153,11 +255,7 @@ DOCUMENT STRUCTURE:
 - Keep the headings of the source as the headings of the simplified text wherever possible.
 
 FORMAT INSTRUCTIONS:
-- Return only the simplified text without commentary.
-- Preserve all important factual information exactly as it appears.
-- Keep every condition, exception, qualifier and obligation from the source.
-- Use Markdown for headings (###), bold (**text**) and lists (- or 1.) where they help the reader.
-- Use clear, plain language appropriate for the target grade level."""
+{format_instructions}"""
 
     def _raise_provider_error(self, response: Any, provider_name: str) -> None:
         """
@@ -286,6 +384,34 @@ Return a JSON object with the following structure:
 Only include sections if the text naturally divides into distinct parts. The simplified_text field must contain the full simplified text.
 
 Simplified text (grade level {target_grade_level}):"""
+
+    def _structured_response_schema(self) -> Dict[str, Any]:
+        """OpenAPI-subset schema for the structured simplification JSON.
+
+        Passed to Gemini as ``responseSchema`` so the model is constrained to
+        the expected shape instead of having to infer it from the prompt.
+        """
+        return {
+            "type": "OBJECT",
+            "properties": {
+                "simplified_text": {"type": "STRING"},
+                "key_terms": {"type": "ARRAY", "items": {"type": "STRING"}},
+                "sections": {
+                    "type": "ARRAY",
+                    "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "title": {"type": "STRING"},
+                            "original_text": {"type": "STRING"},
+                            "simplified_text": {"type": "STRING"},
+                            "grade_level_improvement": {"type": "INTEGER"},
+                        },
+                        "required": ["title", "original_text", "simplified_text"],
+                    },
+                },
+            },
+            "required": ["simplified_text"],
+        }
 
 
 class OpenAIProvider(LLMProvider):
@@ -752,15 +878,20 @@ class GeminiProvider(LLMProvider):
                         "role": "user",
                         "parts": [
                             {
-                                "text": f"{self._get_system_prompt()}\n\n{prompt}"
+                                "text": f"{self._get_system_prompt(structured=True)}\n\n{prompt}"
                             }
                         ]
                     }
                 ],
                 "generationConfig": {
                     "temperature": self.temperature,
-                    "maxOutputTokens": self.max_tokens,
-                    "responseMimeType": "application/json"
+                    # Structured output carries the full simplified text plus a
+                    # sections array, and reasoning models spend part of the
+                    # budget on internal reasoning. Give it more room than the
+                    # plain 2000-token limit so the JSON is not truncated.
+                    "maxOutputTokens": max(self.max_tokens, 4096),
+                    "responseMimeType": "application/json",
+                    "responseSchema": self._structured_response_schema()
                 },
                 "safetySettings": [
                     {
@@ -801,13 +932,15 @@ class GeminiProvider(LLMProvider):
                 result = response.json()
 
                 try:
+                    candidate = result["candidates"][0]
+                    finish_reason = candidate.get("finishReason")
                     response_text = self._require_text(
-                        result["candidates"][0]["content"]["parts"][0]["text"], "Gemini"
+                        candidate["content"]["parts"][0]["text"], "Gemini"
                     )
 
                     # Try to parse JSON response
                     try:
-                        structured_result = json.loads(response_text)
+                        structured_result = _parse_json_response(response_text)
                         structured_result.setdefault("simplified_text", "")
                         structured_result.setdefault("key_terms", [])
                         structured_result.setdefault("sections", [])
@@ -816,9 +949,12 @@ class GeminiProvider(LLMProvider):
                         return structured_result
 
                     except json.JSONDecodeError:
-                        # Gemini returned non-JSON when we asked for JSON
-                        # This is NOT a quota error, so we can still raise it
+                        # Gemini returned non-JSON when we asked for JSON. This is
+                        # NOT a quota error, so we can still raise it. A
+                        # MAX_TOKENS finish reason means the JSON was truncated.
                         error_msg = "Gemini returned non-JSON response when JSON was expected"
+                        if finish_reason:
+                            error_msg = f"{error_msg} (finishReason={finish_reason})"
                         logger.error(error_msg)
                         raise LLMServiceError(error_msg)
 
@@ -1420,7 +1556,11 @@ async def _try_provider(provider: LLMProvider, text: str, target_grade_level: in
             structured = await asyncio.to_thread(
                 provider.generate_structured_simplification, text, target_grade_level
             )
-            return structured.get("simplified_text", ""), structured
+            # Normalize sections to ensure they have required fields
+            simplified_text = structured.get("simplified_text", "")
+            if "sections" in structured:
+                structured["sections"] = _normalize_structured_sections(structured, text, simplified_text)
+            return simplified_text, structured
         except LLMAuthenticationError:
             raise
         except (LLMRateLimitError, LLMQuotaExhaustedError, LLMTransientError):
@@ -1570,7 +1710,10 @@ async def _generate_simplification_response_async(text: str, target_grade_level:
             model_used = used_provider.model
         if structured:
             key_terms = structured.get("key_terms", [])
-            sections = structured.get("sections", [])
+            # Validate and normalize sections to ensure they have required fields
+            sections = _normalize_structured_sections(structured, text, simplified_text)
+        else:
+            sections = []
 
     processing_time_ms = int((time.time() - start_time) * 1000)
 

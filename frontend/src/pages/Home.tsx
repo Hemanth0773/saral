@@ -4,10 +4,8 @@ import AudioPlaybackSection from '../components/AudioPlaybackSection';
 import ComparisonEngine from '../components/ComparisonEngine';
 import CorePillars from '../components/CorePillars';
 import Features from '../components/Features';
-import Footer from '../components/Footer';
 import HeroSection from '../components/HeroSection';
 import HowSaralWorks from '../components/HowSaralWorks';
-import Navbar from '../components/Navbar';
 import TranslationSection from '../components/TranslationSection';
 import TrySaralNow from '../components/TrySaralNow';
 
@@ -49,30 +47,20 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="bg-[#F9C915] text-[#0D0D0D] min-h-screen flex flex-col selection:bg-black selection:text-[#F9C915]">
-      <Navbar />
-      <main className="flex-grow">
-        <HeroSection
-          onSelectSample={selectSample}
-        />
-        <ComparisonEngine activeTab={activeTab} onSwitchTab={setActiveTab} />
-        <CorePillars />
-        <TrySaralNow
-          sampleUrl={sampleUrl}
-          samplePulse={samplePulse}
-          onSimplificationComplete={handleSimplificationComplete}
-        />
-        <TranslationSection
-          initialText={simplifiedText}
-        />
-        <AudioPlaybackSection
-          initialText={simplifiedText}
-        />
-        <HowSaralWorks />
-        <Features />
-        <AccessibilitySection />
-      </main>
-      <Footer />
-    </div>
+    <main className="flex-grow">
+      <HeroSection onSelectSample={selectSample} />
+      <ComparisonEngine activeTab={activeTab} onSwitchTab={setActiveTab} />
+      <CorePillars />
+      <TrySaralNow
+        sampleUrl={sampleUrl}
+        samplePulse={samplePulse}
+        onSimplificationComplete={handleSimplificationComplete}
+      />
+      <TranslationSection initialText={simplifiedText} />
+      <AudioPlaybackSection initialText={simplifiedText} />
+      <HowSaralWorks />
+      <Features />
+      <AccessibilitySection />
+    </main>
   );
 }

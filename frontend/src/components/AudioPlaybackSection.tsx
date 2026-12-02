@@ -5,15 +5,12 @@ type AudioPlaybackSectionProps = {
   initialText?: string;
 };
 
-const supportedLanguages = [
-  { code: 'en', label: 'English' },
-  { code: 'kn', label: 'Kannada' }
-];
+import { SUPPORTED_LANGUAGES } from '../services/languageConfig';
 
 const speedOptions = [0.75, 1, 1.25, 1.5, 2] as const;
 
 export default function AudioPlaybackSection({ initialText }: AudioPlaybackSectionProps) {
-  const [selectedLanguage, setSelectedLanguage] = useState<'en' | 'kn'>('en');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('kn');
   const [sourceText, setSourceText] = useState(initialText || '');
   const [userHasEdited, setUserHasEdited] = useState(false);
   const [ttsResult, setTtsResult] = useState<TTSResponse | null>(null);
@@ -157,15 +154,15 @@ export default function AudioPlaybackSection({ initialText }: AudioPlaybackSecti
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
             <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-800">CHOOSE LANGUAGE:</span>
-            {supportedLanguages.map((lang) => (
+            {SUPPORTED_LANGUAGES.map((lang) => (
               <button
                 key={lang.code}
                 className={`btn-tactile text-xs font-bold px-3 py-1.5 rounded-full stroke-border flex items-center gap-1.5 cursor-pointer transition-all ${selectedLanguage === lang.code ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100 text-black'}`}
-                onClick={() => setSelectedLanguage(lang.code as 'en' | 'kn')}
+                onClick={() => setSelectedLanguage(lang.code)}
                 type="button"
               >
-                <span>{lang.label === 'Kannada' ? '🇮🇳' : '🇬🇧'}</span>
-                <span>{lang.label}</span>
+                <span>{lang.flag_emoji}</span>
+                <span>{lang.name}</span>
               </button>
             ))}
           </div>

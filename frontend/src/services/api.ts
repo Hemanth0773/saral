@@ -1,4 +1,8 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+const API_BASE_URL = '';
+
+// Queue for pending requests during token refresh
+let refreshPromise: Promise<void> | null = null;
+let isRefreshing = false;
 
 type ApiErrorPayload = {
   detail?: unknown;
@@ -41,12 +45,39 @@ function getErrorMessage(payload: ApiErrorPayload, status: number) {
   return `Request failed with status ${status}`;
 }
 
-async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function doRefreshAccessToken(): Promise<void> {
+  if (isRefreshing) {
+    // Wait for the ongoing refresh to complete
+    await refreshPromise;
+    return;
+  }
+
+  isRefreshing = true;
+  refreshPromise = (async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error('Token refresh failed');
+      }
+    } finally {
+      isRefreshing = false;
+      refreshPromise = null;
+    }
+  })();
+
+  await refreshPromise;
+}
+
+async function requestJson<T>(path: string, options: RequestInit = {}, retryCount = 0): Promise<T> {
   let response: Response;
 
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
+      credentials: 'include', // Important for HttpOnly cookies
       headers: {
         ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
         ...options.headers,
@@ -61,6 +92,17 @@ async function requestJson<T>(path: string, options: RequestInit = {}): Promise<
   }
 
   const payload = (await response.json().catch(() => ({}))) as ApiErrorPayload;
+
+  // Handle token refresh on 401 - retry once after refresh
+  if (response.status === 401 && retryCount === 0) {
+    try {
+      await doRefreshAccessToken();
+      // Retry the original request once
+      return requestJson<T>(path, options, 1);
+    } catch {
+      // Refresh failed, throw the original error
+    }
+  }
 
   if (!response.ok) {
     const message = getErrorMessage(payload, response.status);
@@ -159,6 +201,7 @@ export type TranslationResponse = {
   model_used: string;
   character_count: number;
   translated_character_count: number;
+  warnings?: string[];
 };
 
 export type TTSResponse = {
@@ -173,6 +216,199 @@ export type TTSResponse = {
   processing_time_ms: number;
 };
 
+// Auth types
+export type User = {
+  id: string;
+  full_name: string;
+  email: string;
+  preferred_language: string;
+  profile_picture_url?: string;
+  is_verified: boolean;
+  created_at: string;
+  last_login_at?: string;
+};
+
+export type TokenResponse = {
+  success: boolean;
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
+  user: User;
+};
+
+export type PasswordStrengthResponse = {
+  success: boolean;
+  score: number;
+  label: string;
+};
+
+export type HistoryItem = {
+  id: string;
+  user_id: string;
+  document_id: string;
+  filename?: string;
+  processing_status: string;
+  original_language: string;
+  selected_language?: string;
+  readability: {
+    original_grade?: number;
+    simplified_grade?: number;
+    target_grade?: number;
+    target_achieved: boolean;
+  };
+  simplified_text?: string;
+  original_text?: string;
+  instant_summary?: InstantSummaryItem[];
+  important_facts?: Array<{
+    fact_type: string;
+    value: string;
+    source_text: string;
+    preserved_in_simplified: boolean;
+  }>;
+  validation: {
+    status?: string;
+    warnings?: unknown;
+  };
+  processing_time_ms?: number;
+  text_length?: number;
+  word_count?: number;
+  source_type?: string;
+  audio?: {
+    url?: string;
+    language?: string;
+    duration_seconds?: number;
+  } | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type HistoryListResponse = {
+  success: boolean;
+  items: HistoryItem[];
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+};
+
+export type HistoryDetailResponse = {
+  success: boolean;
+  history: HistoryItem;
+};
+
+// Auth API functions
+export async function login(email: string, password: string, rememberMe = false): Promise<User> {
+  const response = await requestJson<TokenResponse>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password, remember_me: rememberMe }),
+  });
+  return response.user;
+}
+
+export async function register(fullName: string, email: string, password: string, confirmPassword: string): Promise<User> {
+  const response = await requestJson<TokenResponse>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ full_name: fullName, email, password, confirm_password: confirmPassword }),
+  });
+  return response.user;
+}
+
+export async function logout(): Promise<void> {
+  await requestJson<{ success: boolean; message: string }>('/api/auth/logout', {
+    method: 'POST',
+  });
+}
+
+export async function getCurrentUser(): Promise<User> {
+  const response = await requestJson<{ success: boolean; user: User }>('/api/auth/me');
+  return response.user;
+}
+
+export async function updateProfile(data: Partial<User>): Promise<User> {
+  const response = await requestJson<{ success: boolean; user: User }>('/api/auth/profile', {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
+  return response.user;
+}
+
+export async function changePassword(currentPassword: string, newPassword: string, confirmPassword: string): Promise<void> {
+  await requestJson<{ success: boolean; message: string }>('/api/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ current_password: currentPassword, new_password: newPassword, confirm_password: confirmPassword }),
+  });
+}
+
+export async function checkPasswordStrength(password: string): Promise<{ score: number; label: string }> {
+  const response = await requestJson<PasswordStrengthResponse>('/api/auth/password-strength', {
+    method: 'POST',
+    body: JSON.stringify({ password }),
+  });
+  return { score: response.score, label: response.label };
+}
+
+export async function refreshAccessToken(): Promise<{ user: User }> {
+  const response = await requestJson<{ success: boolean; user: User }>('/api/auth/refresh', {
+    method: 'POST',
+  });
+  return { user: response.user };
+}
+
+// User Dashboard & Profile API functions
+export type DashboardStats = {
+  total_documents: number;
+  saved_in_history: number;
+  reading_time_saved: number;
+};
+
+export async function getDashboardStats(): Promise<DashboardStats> {
+  const response = await requestJson<{ success: boolean; stats: DashboardStats }>('/api/user/dashboard/stats');
+  return response.stats;
+}
+
+export async function uploadProfilePicture(file: File): Promise<{ profile_picture_url: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await requestJson<{ success: boolean; profile_picture_url: string }>('/api/user/profile/picture', {
+    method: 'POST',
+    body: formData,
+  });
+  return { profile_picture_url: response.profile_picture_url };
+}
+
+export async function removeProfilePicture(): Promise<void> {
+  await requestJson<{ success: boolean; message: string }>('/api/user/profile/picture', {
+    method: 'DELETE',
+  });
+}
+
+export type UserPreferences = {
+  reading_level: 'standard' | 'ultra-simple';
+  speech_speed: number;
+  high_contrast: boolean;
+};
+
+export async function getPreferences(): Promise<UserPreferences> {
+  const response = await requestJson<{ success: boolean; preferences: UserPreferences }>('/api/user/preferences');
+  return response.preferences;
+}
+
+export async function updatePreferences(prefs: Partial<UserPreferences>): Promise<UserPreferences> {
+  const formData = new FormData();
+  if (prefs.reading_level) formData.append('reading_level', prefs.reading_level);
+  if (prefs.speech_speed !== undefined) formData.append('speech_speed', prefs.speech_speed.toString());
+  if (prefs.high_contrast !== undefined) formData.append('high_contrast', prefs.high_contrast.toString());
+
+  const response = await requestJson<{ success: boolean; preferences: UserPreferences }>('/api/user/preferences', {
+    method: 'PATCH',
+    body: formData,
+  });
+  return response.preferences;
+}
+
+// Document API functions
 export function extractDocument(file: File) {
   const formData = new FormData();
   formData.append('file', file);
@@ -219,6 +455,35 @@ export function synthesizeSpeech(text: string, language = 'en') {
       language,
       speed: 1,
     }),
+  });
+}
+
+// History API functions
+export function getHistory(params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  sort?: string;
+  filter?: string;
+}) {
+  const searchParams = new URLSearchParams();
+  if (params?.page) searchParams.set('page', params.page.toString());
+  if (params?.limit) searchParams.set('limit', params.limit.toString());
+  if (params?.search) searchParams.set('search', params.search);
+  if (params?.sort) searchParams.set('sort', params.sort);
+  if (params?.filter) searchParams.set('filter', params.filter);
+
+  const query = searchParams.toString() ? `?${searchParams.toString()}` : '';
+  return requestJson<HistoryListResponse>(`/api/history${query}`);
+}
+
+export function getHistoryDetail(historyId: string) {
+  return requestJson<HistoryDetailResponse>(`/api/history/${historyId}`);
+}
+
+export function deleteHistory(historyId: string) {
+  return requestJson<{ success: boolean; message: string }>(`/api/history/${historyId}`, {
+    method: 'DELETE',
   });
 }
 

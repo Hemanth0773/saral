@@ -3,7 +3,11 @@ Pydantic schemas for text-to-speech request and response.
 """
 
 from pydantic import BaseModel, Field, validator
-from typing import Optional, List
+from typing import Optional
+
+from app.core.languages import SUPPORTED_LANGUAGES
+
+SUPPORTED_LANGUAGE_CODES = [lang["code"] for lang in SUPPORTED_LANGUAGES]
 
 
 class TTSRequest(BaseModel):
@@ -21,10 +25,12 @@ class TTSRequest(BaseModel):
 
     @validator('language')
     def language_code_must_be_valid(cls, v):
-        allowed_languages = ['en', 'kn']
-        if v.lower() not in allowed_languages:
-            raise ValueError(f'Language code must be one of {allowed_languages}')
-        return v.lower()
+        lang_code = v.lower().strip()
+        if lang_code not in SUPPORTED_LANGUAGE_CODES:
+            raise ValueError(
+                f'Unsupported language code: {v}. Supported languages: {SUPPORTED_LANGUAGE_CODES}'
+            )
+        return lang_code
 
 
 class TTSResponse(BaseModel):

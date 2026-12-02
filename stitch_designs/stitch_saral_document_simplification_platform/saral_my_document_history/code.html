@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Saral - Document Simplification</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary-fixed-variant":"#464747","inverse-primary":"#eec200","on-tertiary":"#ffffff","on-error":"#ffffff","outline-variant":"#cfc6b2","surface-variant":"#e4e1e5","surface-container":"#f0edf1","tertiary-container":"#5d5f5f","on-surface-variant":"#4d4632","on-secondary-fixed":"#1b1b1b","surface-tint":"#735c00","primary-container":"#facc15","on-tertiary-fixed-variant":"#454747","secondary-container":"#e1dfdf","secondary-fixed":"#e4e2e2","on-error-container":"#93000a","error-container":"#ffdad6","surface-container-lowest":"#ffffff","on-surface":"#1b1b1e","surface-container-low":"#f6f2f7","on-primary-fixed":"#231b00","surface-container-highest":"#e4e1e5","inverse-on-surface":"#f3f0f4","on-secondary-container":"#646464","error":"#ba1a1a","inverse-surface":"#303033","primary-fixed-dim":"#eec200","on-primary":"#ffffff","on-tertiary-fixed":"#1a1c1c","on-primary-container":"#f6d676","secondary":"#5e5e5e","on-tertiary-container":"#58595a","surface-bright":"#fbf8fc","tertiary-fixed":"#e2e2e2","tertiary-fixed-dim":"#c6c6c7","background":"#fbf8fc","primary":"#735c00","on-primary-fixed-variant":"#574500","on-secondary":"#ffffff","surface-container-high":"#eae7eb","surface-dim":"#dcd9dd","outline":"#7f7660","primary-fixed":"#ffe083","secondary-fixed-dim":"#c6c6c6","on-background":"#1b1b1e","tertiary":"#5d5f5f","surface":"#fbf8fc"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-md":"1rem","space-sm":"0.5rem","space-lg":"1.5rem","space-xl":"2.5rem",margin:"3rem","gutter-mobile":"1rem",gutter:"1.5rem","space-xs":"0.25rem","margin-mobile":"1.25rem"},fontFamily:{"label-sm":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"display-hero":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"display-hero-mobile":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"]},fontSize:{"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.06em",fontWeight:"800"}],"label-lg":["15px",{lineHeight:"18px",letterSpacing:"-0.01em",fontWeight:"700"}],"display-hero":["80px",{lineHeight:"84px",letterSpacing:"-0.04em",fontWeight:"800"}],"body-sm":["14px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"500"}],"headline-md":["32px",{lineHeight:"38px",letterSpacing:"-0.02em",fontWeight:"700"}],"display-hero-mobile":["44px",{lineHeight:"48px",letterSpacing:"-0.03em",fontWeight:"800"}],"headline-lg-mobile":["36px",{lineHeight:"40px",letterSpacing:"-0.025em",fontWeight:"800"}],"label-md":["13px",{lineHeight:"16px",letterSpacing:"0.02em",fontWeight:"700"}],"body-md":["16px",{lineHeight:"24px",letterSpacing:"-0.005em",fontWeight:"500"}],"headline-lg":["56px",{lineHeight:"60px",letterSpacing:"-0.035em",fontWeight:"800"}],"headline-sm":["24px",{lineHeight:"30px",letterSpacing:"-0.015em",fontWeight:"700"}],"body-lg":["18px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"500"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen flex flex-col"><header class="fixed top-0 left-0 right-0 z-50 bg-primary-container border-b-2 border-on-surface shadow-[0_4px_0_#1b1b1e]"><div class="h-20 w-full px-gutter md:px-margin flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-baseline font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight" data-path="home" href="#">Saral<span class="text-primary ml-0.5 text-[28px] leading-none">●</span></a><nav class="hidden md:flex items-center gap-space-sm" data-active-classes="bg-surface-container-lowest text-on-surface shadow-[2px_2px_0px_#1b1b1e] border-2 border-on-surface"><a class="px-space-md py-space-xs rounded-lg font-label-lg text-label-lg text-on-surface hover:bg-surface-container-lowest transition-all border-2 border-transparent" data-path="home" href="#">Home</a><a aria-current="page" class="px-space-md py-space-xs rounded-lg font-label-lg transition-all bg-surface-container-lowest text-on-surface shadow-[2px_2px_0px_#1b1b1e] border-2 border-on-surface" data-path="my-history" href="#">My History</a><a class="px-space-md py-space-xs rounded-lg font-label-lg text-label-lg text-on-surface hover:bg-surface-container-lowest transition-all border-2 border-transparent" data-path="profile" href="#">Profile</a></nav></div><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-sm bg-surface-container-lowest border-2 border-on-surface px-space-md py-1.5 rounded-full shadow-[2px_2px_0px_#1b1b1e]"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="font-label-md text-label-md text-on-surface hidden sm:inline">Ananya Rao</span></div><a class="bg-surface-container-lowest text-on-surface font-label-md text-label-md border-2 border-on-surface px-space-md py-2 rounded-lg shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] hover:translate-x-0.5 hover:translate-y-0.5 active:shadow-none active:translate-x-1 active:translate-y-1 transition-all" data-path="login" href="#">Logout</a></div></div></header><main class="w-full pt-20 bg-primary-container flex-1"><div class="flex flex-col w-full">
+<div class="w-full bg-primary-container px-gutter-mobile md:px-margin py-space-lg md:py-space-xl min-h-screen">
+<div class="max-w-6xl mx-auto flex flex-col gap-space-lg">
+<!-- Top Header Title Area -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-xs">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-lowest border-2 border-on-surface rounded-full shadow-[2px_2px_0px_#1b1b1e] mb-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface">Saral Personal Archive</span>
+</div>
+<h1 class="font-display-hero-mobile md:font-headline-lg text-display-hero-mobile md:text-headline-lg text-on-surface tracking-tight leading-none font-extrabold">
+            My Document History
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant font-medium mt-space-xs">
+            All your simplified documents, organised in one place.
+          </p>
+</div>
+<!-- Quick Top Action & State Switcher -->
+<div class="flex items-center gap-space-sm self-start md:self-end flex-wrap">
+<button class="bg-surface-container-lowest text-on-surface font-label-md text-label-md border-2 border-on-surface px-space-md py-2.5 rounded-xl shadow-[3px_3px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex items-center gap-1.5 active:shadow-none" id="toggle-empty-state-btn">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+<span id="empty-state-toggle-label">Preview Empty State</span>
+</button>
+<a class="bg-on-surface text-surface-container-lowest font-label-md text-label-md border-2 border-on-surface px-space-md py-2.5 rounded-xl shadow-[3px_3px_0px_#735c00] hover:shadow-[1px_1px_0px_#735c00] hover:translate-x-0.5 hover:translate-y-0.5 transition-all flex items-center gap-2" data-path="home" href="#">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Simplify New Document</span>
+</a>
+</div>
+</div>
+<!-- Control Deck Bar: Search, Filters & Sorting -->
+<div class="bg-surface-container-lowest border-2 border-on-surface rounded-xl p-space-md md:p-space-lg shadow-[4px_4px_0px_#1b1b1e] flex flex-col gap-space-md">
+<!-- Search row -->
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-space-md justify-between">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface pointer-events-none text-[22px]">search</span>
+<input class="w-full pl-11 pr-4 py-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md border-2 border-on-surface rounded-lg placeholder:text-secondary focus:outline-none focus:ring-2 focus:ring-on-surface focus:border-on-surface shadow-[2px_2px_0px_#1b1b1e]" id="document-search-input" placeholder="Search documents by title, keyword, or department..." type="text"/>
+</div>
+<!-- Sort Select -->
+<div class="flex items-center gap-space-sm shrink-0">
+<label class="font-label-md text-label-md text-on-surface whitespace-nowrap flex items-center gap-1" for="sort-dropdown">
+<span class="material-symbols-outlined text-[18px]">sort</span>
+              Sort by:
+            </label>
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest text-on-surface font-label-md text-label-md border-2 border-on-surface rounded-lg py-2.5 pl-3.5 pr-9 shadow-[2px_2px_0px_#1b1b1e] focus:outline-none focus:ring-2 focus:ring-on-surface cursor-pointer" id="sort-dropdown">
+<option selected="" value="newest">Newest First</option>
+<option value="oldest">Oldest First</option>
+<option value="alpha">Alphabetical (A-Z)</option>
+<option value="grade">Reading Grade (Lowest)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Filter Pill Chips -->
+<div class="flex items-center gap-space-sm overflow-x-auto pb-1 pt-1 no-scrollbar" id="filter-pills-group">
+<button class="filter-pill shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md border-2 border-on-surface bg-on-surface text-surface-container-lowest shadow-[2px_2px_0px_#1b1b1e] transition-all" data-filter="all">
+            All Documents (12)
+          </button>
+<button class="filter-pill shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md border-2 border-on-surface bg-surface-container-lowest text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:bg-surface-container-high transition-all" data-filter="recent">
+            Recently Processed (4)
+          </button>
+<button class="filter-pill shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md border-2 border-on-surface bg-surface-container-lowest text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:bg-surface-container-high transition-all" data-filter="gazette">
+            Gazette Notifications (5)
+          </button>
+<button class="filter-pill shrink-0 px-4 py-1.5 rounded-full font-label-md text-label-md border-2 border-on-surface bg-surface-container-lowest text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:bg-surface-container-high transition-all" data-filter="pension">
+            Pension &amp; Schemes (3)
+          </button>
+</div>
+</div>
+<!-- MAIN LIST VIEW CONTAINER -->
+<div class="flex flex-col gap-space-md" id="history-container-populated">
+<!-- Entry 1 -->
+<article class="doc-card bg-surface-container-lowest border-2 border-on-surface rounded-xl p-space-md md:p-5 shadow-[4px_4px_0px_#1b1b1e] hover:-translate-y-0.5 transition-transform duration-150 flex flex-col justify-between gap-space-md" data-category="gazette recent" data-title="Ration Card Domicile Certification (Form 12-A)">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<div class="w-12 h-12 rounded-lg bg-primary-container border-2 border-on-surface flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#1b1b1e] mt-1">
+<span class="material-symbols-outlined text-on-surface text-[24px]">description</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-space-xs flex-wrap mb-1">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm border border-on-surface px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Simplified · Grade 5.2
+                  </span>
+<span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm border border-outline px-2 py-0.5 rounded-full">
+                    Gazette Notification
+                  </span>
+<span class="bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm border border-outline px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">headphones</span>
+                    Audio ready (0:45 min)
+                  </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-extrabold truncate tracking-tight">
+                  Ration Card Domicile Certification (Form 12-A)
+                </h2>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-secondary mt-1 flex-wrap">
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+                    Processed Today at 10:24 AM
+                  </span>
+<span class="text-outline">/</span>
+<span class="truncate font-mono text-[13px] text-on-surface-variant font-medium">gazette_pub_dist_2018_rev3.pdf (1.4 MB)</span>
+</div>
+</div>
+</div>
+<!-- Quick Audio mini player preview widget -->
+<button class="audio-play-trigger shrink-0 self-start md:self-center px-3 py-1.5 rounded-lg border-2 border-on-surface bg-surface-container hover:bg-surface-container-highest text-on-surface flex items-center gap-1.5 font-label-sm text-label-sm shadow-[2px_2px_0px_#1b1b1e]">
+<span class="material-symbols-outlined text-[16px] text-primary">play_arrow</span>
+<span>Listen Summary</span>
+</button>
+</div>
+<!-- Document Key Points Preview Box -->
+<div class="bg-surface-container-low border-2 border-on-surface/40 rounded-lg p-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="font-bold text-on-surface uppercase font-label-sm text-label-sm tracking-wide mr-1">Summary Note:</span>
+            Sub-divisional magistrate certificate is no longer mandatory if electricity bills of the past 3 consecutive years are produced with applicant Aadhaar.
+          </div>
+<!-- Actions Bar -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant">
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+<span>Civic Legal Plain Text Verified</span>
+</div>
+<div class="flex items-center gap-space-sm justify-end">
+<button class="px-3 py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-error-container hover:text-on-error-container text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center justify-center gap-1 font-label-md text-label-md" onclick="triggerDeleteModal('Ration Card Domicile Certification (Form 12-A)')" title="Delete document">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span class="sr-only sm:not-sr-only">Delete</span>
+</button>
+<button class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Download Summary</span>
+</button>
+<a class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-on-surface text-surface-container-lowest hover:bg-inverse-surface shadow-[2px_2px_0px_#735c00] hover:shadow-[1px_1px_0px_#735c00] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md" data-path="document-view" href="#">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>View Document</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Entry 2 -->
+<article class="doc-card bg-surface-container-lowest border-2 border-on-surface rounded-xl p-space-md md:p-5 shadow-[4px_4px_0px_#1b1b1e] hover:-translate-y-0.5 transition-transform duration-150 flex flex-col justify-between gap-space-md" data-category="pension recent" data-title="EPFO Superannuation Credit Disbursement Clause">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<div class="w-12 h-12 rounded-lg bg-primary-container border-2 border-on-surface flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#1b1b1e] mt-1">
+<span class="material-symbols-outlined text-on-surface text-[24px]">account_balance</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-space-xs flex-wrap mb-1">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm border border-on-surface px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Simplified · Grade 4.9
+                  </span>
+<span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm border border-outline px-2 py-0.5 rounded-full">
+                    Pension &amp; Provident Fund
+                  </span>
+<span class="bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm border border-outline px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">headphones</span>
+                    Audio ready (1:12 min)
+                  </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-extrabold truncate tracking-tight">
+                  EPFO Superannuation Credit Disbursement Clause
+                </h2>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-secondary mt-1 flex-wrap">
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+                    Processed Yesterday at 3:15 PM
+                  </span>
+<span class="text-outline">/</span>
+<span class="truncate font-mono text-[13px] text-on-surface-variant font-medium">epfo_clause_para69_superannuation.pdf (840 KB)</span>
+</div>
+</div>
+</div>
+<button class="audio-play-trigger shrink-0 self-start md:self-center px-3 py-1.5 rounded-lg border-2 border-on-surface bg-surface-container hover:bg-surface-container-highest text-on-surface flex items-center gap-1.5 font-label-sm text-label-sm shadow-[2px_2px_0px_#1b1b1e]">
+<span class="material-symbols-outlined text-[16px] text-primary">play_arrow</span>
+<span>Listen Summary</span>
+</button>
+</div>
+<div class="bg-surface-container-low border-2 border-on-surface/40 rounded-lg p-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="font-bold text-on-surface uppercase font-label-sm text-label-sm tracking-wide mr-1">Summary Note:</span>
+            Employees completing 58 years of age can withdraw total EPS accumulations online without employer physical countersignature via Umang Portal.
+          </div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant">
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">translate</span>
+<span>Available in English &amp; Hindi</span>
+</div>
+<div class="flex items-center gap-space-sm justify-end">
+<button class="px-3 py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-error-container hover:text-on-error-container text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center justify-center gap-1 font-label-md text-label-md" onclick="triggerDeleteModal('EPFO Superannuation Credit Disbursement Clause')" title="Delete document">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span class="sr-only sm:not-sr-only">Delete</span>
+</button>
+<button class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Download Summary</span>
+</button>
+<a class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-on-surface text-surface-container-lowest hover:bg-inverse-surface shadow-[2px_2px_0px_#735c00] hover:shadow-[1px_1px_0px_#735c00] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md" data-path="document-view" href="#">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>View Document</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Entry 3 -->
+<article class="doc-card bg-surface-container-lowest border-2 border-on-surface rounded-xl p-space-md md:p-5 shadow-[4px_4px_0px_#1b1b1e] hover:-translate-y-0.5 transition-transform duration-150 flex flex-col justify-between gap-space-md" data-category="gazette" data-title="Income Tax Section 80D Health Insurance Deduction">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<div class="w-12 h-12 rounded-lg bg-primary-container border-2 border-on-surface flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#1b1b1e] mt-1">
+<span class="material-symbols-outlined text-on-surface text-[24px]">receipt_long</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-space-xs flex-wrap mb-1">
+<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm border border-on-surface px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    Simplified · Grade 5.5
+                  </span>
+<span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm border border-outline px-2 py-0.5 rounded-full">
+                    Legal / Tax Rule
+                  </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-extrabold truncate tracking-tight">
+                  Income Tax Section 80D Health Insurance Deduction
+                </h2>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-secondary mt-1 flex-wrap">
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                    Processed March 15, 2024
+                  </span>
+<span class="text-outline">/</span>
+<span class="truncate font-mono text-[13px] text-on-surface-variant font-medium">it_act_sec80d_health_guidelines.pdf (2.1 MB)</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low border-2 border-on-surface/40 rounded-lg p-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="font-bold text-on-surface uppercase font-label-sm text-label-sm tracking-wide mr-1">Summary Note:</span>
+            Maximum cumulative deduction permitted is ₹25,000 for self/family and an extra ₹50,000 for senior citizen parents (total cap ₹75,000 to ₹1,00,000).
+          </div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant">
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">fact_check</span>
+<span>Updated to FY 2024-25 Assessment</span>
+</div>
+<div class="flex items-center gap-space-sm justify-end">
+<button class="px-3 py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-error-container hover:text-on-error-container text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center justify-center gap-1 font-label-md text-label-md" onclick="triggerDeleteModal('Income Tax Section 80D Health Insurance Deduction')" title="Delete document">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span class="sr-only sm:not-sr-only">Delete</span>
+</button>
+<button class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Download Summary</span>
+</button>
+<a class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-on-surface text-surface-container-lowest hover:bg-inverse-surface shadow-[2px_2px_0px_#735c00] hover:shadow-[1px_1px_0px_#735c00] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md" data-path="document-view" href="#">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>View Document</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Entry 4 -->
+<article class="doc-card bg-surface-container-lowest border-2 border-on-surface rounded-xl p-space-md md:p-5 shadow-[4px_4px_0px_#1b1b1e] hover:-translate-y-0.5 transition-transform duration-150 flex flex-col justify-between gap-space-md" data-category="pension" data-title="PM-Kisan Samman Nidhi e-KYC Directive">
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-sm">
+<div class="flex items-start gap-space-sm flex-1 min-w-0">
+<div class="w-12 h-12 rounded-lg bg-primary-container border-2 border-on-surface flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#1b1b1e] mt-1">
+<span class="material-symbols-outlined text-on-surface text-[24px]">agriculture</span>
+</div>
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-space-xs flex-wrap mb-1">
+<span class="bg-primary text-on-primary font-label-sm text-label-sm border border-on-surface px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[14px]">language</span>
+                    Simplified &amp; Translated (Hindi)
+                  </span>
+<span class="bg-surface-container-high text-on-surface font-label-sm text-label-sm border border-outline px-2 py-0.5 rounded-full">
+                    Citizen Scheme
+                  </span>
+<span class="bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm border border-outline px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">image</span>
+                    OCR Scan Cleaned
+                  </span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-extrabold truncate tracking-tight">
+                  PM-Kisan Samman Nidhi e-KYC Directive
+                </h2>
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-secondary mt-1 flex-wrap">
+<span class="inline-flex items-center gap-1 text-on-surface font-semibold">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                    Processed March 10, 2024
+                  </span>
+<span class="text-outline">/</span>
+<span class="truncate font-mono text-[13px] text-on-surface-variant font-medium">pm_kisan_ekyc_mandate_march24.jpg (Image scan)</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low border-2 border-on-surface/40 rounded-lg p-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="font-bold text-on-surface uppercase font-label-sm text-label-sm tracking-wide mr-1">मुख्य बिंदु (Hindi Summary):</span>
+            16वीं किस्त पाने के लिए बायोमेट्रिक ई-केवाईसी सीएससी (CSC) केंद्र पर या पीएम-किसान ऐप पर चेहरा प्रमाणीकरण (Face Auth) से पूरी करना अनिवार्य है।
+          </div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm pt-space-xs border-t border-outline-variant">
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+<span>Official Government Portal Corroborated</span>
+</div>
+<div class="flex items-center gap-space-sm justify-end">
+<button class="px-3 py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-error-container hover:text-on-error-container text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center justify-center gap-1 font-label-md text-label-md" onclick="triggerDeleteModal('PM-Kisan Samman Nidhi e-KYC Directive')" title="Delete document">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+<span class="sr-only sm:not-sr-only">Delete</span>
+</button>
+<button class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-on-surface shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Download Summary</span>
+</button>
+<a class="px-space-md py-2 border-2 border-on-surface rounded-lg bg-on-surface text-surface-container-lowest hover:bg-inverse-surface shadow-[2px_2px_0px_#735c00] hover:shadow-[1px_1px_0px_#735c00] active:shadow-none transition-all flex items-center gap-1.5 font-label-md text-label-md" data-path="document-view" href="#">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>View Document</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Pagination & Load More Row -->
+<div class="bg-surface-container-lowest border-2 border-on-surface rounded-xl p-space-md shadow-[4px_4px_0px_#1b1b1e] flex flex-col sm:flex-row items-center justify-between gap-space-md mt-space-sm">
+<div class="font-body-md text-body-md text-on-surface font-semibold">
+            Showing <span class="font-bold underline decoration-primary decoration-4">1–4</span> of 12 documents
+          </div>
+<button class="w-full sm:w-auto px-space-xl py-3 border-2 border-on-surface rounded-lg bg-primary-container text-on-surface font-label-lg text-label-lg shadow-[3px_3px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] hover:translate-x-0.5 hover:translate-y-0.5 active:shadow-none transition-all flex items-center justify-center gap-2 font-bold" id="load-more-btn">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+<span>Load More Documents</span>
+</button>
+</div>
+</div>
+<!-- EMPTY STATE CONTAINER (Hidden by default, toggleable via top control) -->
+<div class="hidden bg-surface-container-lowest border-2 border-on-surface rounded-2xl p-space-xl md:p-12 shadow-[6px_6px_0px_#1b1b1e] flex flex-col items-center justify-center text-center max-w-3xl mx-auto my-space-lg w-full" id="history-container-empty">
+<div class="w-24 h-24 rounded-2xl bg-primary-container border-2 border-on-surface flex items-center justify-center mb-space-md shadow-[4px_4px_0px_#1b1b1e]">
+<span class="material-symbols-outlined text-[54px] text-on-surface">folder_open</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-high border border-on-surface rounded-full mb-space-sm">
+<span class="font-label-sm text-label-sm uppercase font-bold text-on-surface">No History Records</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface font-extrabold tracking-tight mb-space-xs">
+          No documents yet!
+        </h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg mb-space-lg">
+          Upload your first legal notice, gazette directive, or government scheme form, and Saral will break it down into clean, plain language.
+        </p>
+<!-- Empty state hero graphic / badge row -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm w-full mb-space-lg max-w-xl text-left">
+<div class="p-space-sm border-2 border-on-surface rounded-lg bg-surface-container-low shadow-[2px_2px_0px_#1b1b1e]">
+<span class="material-symbols-outlined text-primary text-[20px] mb-1">upload_file</span>
+<div class="font-label-md text-label-md text-on-surface font-bold">1. Upload File</div>
+<div class="font-body-sm text-body-sm text-secondary">PDF, scans, images, or typed text</div>
+</div>
+<div class="p-space-sm border-2 border-on-surface rounded-lg bg-surface-container-low shadow-[2px_2px_0px_#1b1b1e]">
+<span class="material-symbols-outlined text-primary text-[20px] mb-1">auto_awesome</span>
+<div class="font-label-md text-label-md text-on-surface font-bold">2. Simplification</div>
+<div class="font-body-sm text-body-sm text-secondary">AI removes legalese &amp; jargon</div>
+</div>
+<div class="p-space-sm border-2 border-on-surface rounded-lg bg-surface-container-low shadow-[2px_2px_0px_#1b1b1e]">
+<span class="material-symbols-outlined text-primary text-[20px] mb-1">volume_up</span>
+<div class="font-label-md text-label-md text-on-surface font-bold">3. Multi-Format</div>
+<div class="font-body-sm text-body-sm text-secondary">Audio readouts &amp; vernacular text</div>
+</div>
+</div>
+<a class="px-space-xl py-3.5 border-2 border-on-surface rounded-xl bg-primary-container text-on-surface font-headline-sm text-[20px] shadow-[4px_4px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] hover:translate-x-0.5 hover:translate-y-0.5 transition-all inline-flex items-center gap-2 font-extrabold active:shadow-none" data-path="home" href="#">
+<span class="material-symbols-outlined text-[24px]">post_add</span>
+<span>Simplify a Document Now</span>
+</a>
+</div>
+</div>
+</div>
+<!-- NEO-BRUTALIST DELETE CONFIRMATION MODAL (Hidden by default) -->
+<div class="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-gutter-mobile hidden" id="delete-modal-backdrop">
+<div class="bg-surface-container-lowest border-2 border-on-surface rounded-2xl p-space-lg md:p-space-xl max-w-md w-full shadow-[8px_8px_0px_#1b1b1e] animate-in fade-in zoom-in-95 duration-150 flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-12 h-12 rounded-xl bg-error-container border-2 border-on-surface flex items-center justify-center shrink-0 shadow-[2px_2px_0px_#1b1b1e]">
+<span class="material-symbols-outlined text-on-error-container text-[28px]">warning</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm uppercase font-bold text-error tracking-wider">Irreversible Action</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight">Delete Document?</h4>
+</div>
+</div>
+<div class="bg-surface-container-low border-2 border-on-surface/30 rounded-lg p-space-sm">
+<p class="font-body-md text-body-md text-on-surface font-medium">
+          Are you sure you want to delete <span class="font-extrabold text-on-surface underline" id="modal-target-doc-title">this document</span> from your history?
+        </p>
+<p class="font-body-sm text-body-sm text-secondary mt-1">
+          This will purge the cached simplified text, verified clause breakdowns, and local audio readouts. This cannot be undone.
+        </p>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2.5 border-2 border-on-surface rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[2px_2px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] hover:translate-x-0.5 hover:translate-y-0.5 active:shadow-none transition-all" id="modal-cancel-btn">
+          Cancel
+        </button>
+<button class="px-space-lg py-2.5 border-2 border-on-surface rounded-lg bg-error text-on-error font-label-md text-label-md shadow-[3px_3px_0px_#1b1b1e] hover:shadow-[1px_1px_0px_#1b1b1e] hover:translate-x-0.5 hover:translate-y-0.5 active:shadow-none transition-all flex items-center gap-1.5 font-bold" id="modal-confirm-delete-btn">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+<span>Yes, Delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive Logic for Search, Filters, Empty State & Modal -->
+<script>
+    // Search Filtering
+    const searchInput = document.getElementById('document-search-input');
+    const docCards = document.querySelectorAll('.doc-card');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      docCards.forEach(card => {
+        const title = card.getAttribute('data-title').toLowerCase();
+        const content = card.textContent.toLowerCase();
+        if (title.includes(query) || content.includes(query)) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+
+    // Pill Filtering
+    const filterButtons = document.querySelectorAll('.filter-pill');
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Toggle pill visual states
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-on-surface', 'text-surface-container-lowest');
+          b.classList.add('bg-surface-container-lowest', 'text-on-surface');
+        });
+        btn.classList.add('bg-on-surface', 'text-surface-container-lowest');
+        btn.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+
+        const filterVal = btn.getAttribute('data-filter');
+        docCards.forEach(card => {
+          if (filterVal === 'all') {
+            card.classList.remove('hidden');
+          } else {
+            const categories = card.getAttribute('data-category') || '';
+            if (categories.includes(filterVal)) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          }
+        });
+      });
+    });
+
+    // Toggle Empty State Simulation Preview
+    const toggleEmptyBtn = document.getElementById('toggle-empty-state-btn');
+    const toggleLabel = document.getElementById('empty-state-toggle-label');
+    const populatedContainer = document.getElementById('history-container-populated');
+    const emptyContainer = document.getElementById('history-container-empty');
+    let isEmpty = false;
+
+    toggleEmptyBtn.addEventListener('click', () => {
+      isEmpty = !isEmpty;
+      if (isEmpty) {
+        populatedContainer.classList.add('hidden');
+        emptyContainer.classList.remove('hidden');
+        toggleLabel.textContent = "Show Populated History";
+      } else {
+        populatedContainer.classList.remove('hidden');
+        emptyContainer.classList.add('hidden');
+        toggleLabel.textContent = "Preview Empty State";
+      }
+    });
+
+    // Delete Modal Logic
+    const deleteModal = document.getElementById('delete-modal-backdrop');
+    const modalTargetTitle = document.getElementById('modal-target-doc-title');
+    const cancelBtn = document.getElementById('modal-cancel-btn');
+    const confirmDeleteBtn = document.getElementById('modal-confirm-delete-btn');
+    let currentCardToDelete = null;
+
+    window.triggerDeleteModal = function(title) {
+      modalTargetTitle.textContent = '"' + title + '"';
+      deleteModal.classList.remove('hidden');
+    };
+
+    cancelBtn.addEventListener('click', () => {
+      deleteModal.classList.add('hidden');
+    });
+
+    confirmDeleteBtn.addEventListener('click', () => {
+      deleteModal.classList.add('hidden');
+      alert('Document removed from your local history archive.');
+    });
+
+    // Audio Play Interaction Toast / State
+    document.querySelectorAll('.audio-play-trigger').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const isPlaying = this.getAttribute('data-playing') === 'true';
+        if (!isPlaying) {
+          this.setAttribute('data-playing', 'true');
+          this.innerHTML = '<span class="material-symbols-outlined text-[16px] text-primary animate-spin">progress_activity</span><span>Playing...</span>';
+          setTimeout(() => {
+            this.setAttribute('data-playing', 'false');
+            this.innerHTML = '<span class="material-symbols-outlined text-[16px] text-primary">play_arrow</span><span>Listen Summary</span>';
+          }, 3500);
+        } else {
+          this.setAttribute('data-playing', 'false');
+          this.innerHTML = '<span class="material-symbols-outlined text-[16px] text-primary">play_arrow</span><span>Listen Summary</span>';
+        }
+      });
+    });
+
+    // Load more mock handler
+    const loadMoreBtn = document.getElementById('load-more-btn');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => {
+        loadMoreBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span><span>Loading more documents...</span>';
+        setTimeout(() => {
+          loadMoreBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check</span><span>All 12 Documents Loaded</span>';
+          loadMoreBtn.classList.add('opacity-75', 'pointer-events-none');
+        }, 800);
+      });
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest border-t-2 border-on-surface py-space-xl mt-auto"><div class="w-full px-gutter md:px-margin flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="font-body-sm text-body-sm text-on-surface font-medium">© 2024 Saral. Simple, bright, accessible.</div><div class="flex items-center gap-space-lg"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface underline decoration-2 underline-offset-4" data-path="privacy-policy" href="#">Privacy Policy</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface underline decoration-2 underline-offset-4" data-path="terms-of-service" href="#">Terms</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface underline decoration-2 underline-offset-4" data-path="accessibility" href="#">Accessibility</a></div></div></footer></body></html>

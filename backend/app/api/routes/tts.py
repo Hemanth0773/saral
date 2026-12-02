@@ -1,6 +1,6 @@
 """
 Text-to-Speech API routes.
-Handles speech synthesis endpoints for English and Kannada languages.
+Handles speech synthesis endpoints for all supported Saral languages.
 """
 
 from fastapi import APIRouter, HTTPException
@@ -36,8 +36,8 @@ router = APIRouter()
     description="""Convert text to speech audio using Microsoft Edge TTS neural voices.
 
     Supported languages:
-    - English (en): US English voice
-    - Kannada (kn): Indian Kannada neural voice
+    - English (en), Hindi (hi), Marathi (mr), Bengali (bn), Gujarati (gu), Punjabi (pa)
+    - Odia (or), Tamil (ta), Telugu (te), Kannada (kn), Malayalam (ml), Urdu (ur)
 
     The generated audio is MP3 format and suitable for browser playback.
 

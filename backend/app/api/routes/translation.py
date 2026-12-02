@@ -1,6 +1,6 @@
 """
 Translation API routes.
-Handles translation endpoints for English-Kannada language translation.
+Handles translation endpoints for all supported languages using Facebook's NLLB model.
 """
 
 from fastapi import APIRouter, HTTPException
@@ -15,7 +15,8 @@ from app.schemas.translation import (
 from app.services.translation_service import (
     translate_text,
     batch_translate_texts,
-    TranslationServiceError
+    TranslationServiceError,
+    TranslationValidationError
 )
 
 logger = get_logger(__name__)
@@ -33,14 +34,15 @@ router = APIRouter()
         500: {"description": "Server error"},
     },
     tags=["translation"],
-    summary="Translate text between languages",
-    description="""Translate text between supported languages (English-Kannada) using Facebook's NLLB model.
+    summary="Translate text between supported languages",
+    description="""Translate text between supported languages using Facebook's NLLB model.
 
-    Supported language pairs:
-    - English (en) ↔ Kannada (kn)
-    - Same-language translation (en→en, kn→kn) returns original text
+    Supported languages:
+    - English (en), Hindi (hi), Marathi (mr), Bengali (bn), Gujarati (gu), Punjabi (pa)
+    - Odia (or), Tamil (ta), Telugu (te), Kannada (kn), Malayalam (ml), Urdu (ur)
 
     The translation preserves all factual information including numbers, dates, and proper nouns.
+    Same-language translation returns the original text.
     """,
 )
 async def translate_text_endpoint(request: TranslationRequest) -> dict:
@@ -85,6 +87,20 @@ async def translate_text_endpoint(request: TranslationRequest) -> dict:
                 source_language=request.source_language,
                 target_language=request.target_language
             )
+        except TranslationValidationError as e:
+            logger.error(f"Translation validation error: {str(e)}")
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "success": False,
+                    "error": {
+                        "code": "TRANSLATION_INCOMPLETE",
+                        "message": "The translation could not be verified as complete and accurate. "
+                                   "Please try again or simplify the text.",
+                        "issues": e.issues
+                    }
+                }
+            )
         except TranslationServiceError as e:
             logger.error(f"Translation service error: {str(e)}")
             raise HTTPException(
@@ -117,7 +133,8 @@ async def translate_text_endpoint(request: TranslationRequest) -> dict:
             target_language=metadata["target_language"],
             model_used=metadata["model_used"],
             character_count=metadata["character_count"],
-            translated_character_count=metadata["translated_character_count"]
+            translated_character_count=metadata["translated_character_count"],
+            warnings=metadata.get("warnings") or [],
         )
 
         logger.info(
@@ -154,11 +171,11 @@ async def translate_text_endpoint(request: TranslationRequest) -> dict:
     },
     tags=["translation"],
     summary="Batch translate multiple texts",
-    description="""Translate multiple texts between supported languages (English-Kannada) using Facebook's NLLB model.
+    description="""Translate multiple texts between supported languages using Facebook's NLLB model.
 
     Supported language pairs:
-    - English (en) ↔ Kannada (kn)
-    - Same-language translation (en→en, kn→kn) returns original texts
+    - English (en), Hindi (hi), Marathi (mr), Bengali (bn), Gujarati (gu), Punjabi (pa)
+    - Odia (or), Tamil (ta), Telugu (te), Kannada (kn), Malayalam (ml), Urdu (ur)
 
     Maximum 100 texts per batch request.
     """,
@@ -221,6 +238,20 @@ async def batch_translate_text_endpoint(request: BatchTranslationRequest) -> dic
                 source_language=request.source_language,
                 target_language=request.target_language
             )
+        except TranslationValidationError as e:
+            logger.error(f"Batch translation validation error: {str(e)}")
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "success": False,
+                    "error": {
+                        "code": "TRANSLATION_INCOMPLETE",
+                        "message": "One or more translations could not be verified as complete "
+                                   "and accurate. Please try again or simplify the text.",
+                        "issues": e.issues
+                    }
+                }
+            )
         except TranslationServiceError as e:
             logger.error(f"Batch translation service error: {str(e)}")
             raise HTTPException(
@@ -256,7 +287,8 @@ async def batch_translate_text_endpoint(request: BatchTranslationRequest) -> dic
                     target_language=metadata["target_language"],
                     model_used=metadata["model_used"],
                     character_count=metadata["character_count"],
-                    translated_character_count=metadata["translated_character_count"]
+                    translated_character_count=metadata["translated_character_count"],
+                    warnings=metadata.get("warnings") or [],
                 )
             )
 
