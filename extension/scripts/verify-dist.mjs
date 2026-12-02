@@ -53,11 +53,18 @@ for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (url.startsWith('/')) check('popup asset', url.slice(1));
 }
 
-// The content script is injected by the service worker.
+// The content script is injected by the service worker. The reference may be a
+// string literal (`files: ["content.js"]`) or, after minification, a variable
+// (`files: [u]` where `u = "content.js"`). Resolve both forms.
 const background = readFileSync(path.join(dist, manifest.background.service_worker), 'utf8');
 const injected = background.match(/files:\s*\[([^\]]+)\]/);
 if (injected) {
-  const file = injected[1].replace(/['"`\s]/g, '');
+  let file = injected[1].replace(/['"`\s]/g, '');
+  if (!file || file === 'u' || !file.endsWith('.js')) {
+    // Minified: resolve the identifier to its string value.
+    const varMatch = background.match(new RegExp(`(?:var|let|const)\\s+${file}\\s*=\\s*[\`']([^\`']+)[\`']`));
+    if (varMatch) file = varMatch[1];
+  }
   check('injected content script', file);
 } else {
   console.log(' MISS  could not find the injected content script reference');

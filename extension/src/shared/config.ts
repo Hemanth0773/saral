@@ -35,13 +35,23 @@ export interface LanguageOption {
 }
 
 /**
- * Languages the Saral backend can actually produce.
- * `backend/app/schemas/translation.py` and `backend/app/schemas/tts.py` both
- * validate against `['en', 'kn']` only.
+ * Languages the Saral backend can translate to/from.
+ * Mirrors `backend/app/core/languages.py` (`SUPPORTED_LANGUAGES`), which both
+ * `translation.py` and `tts.py` validate against.
  */
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'en', label: 'English', native: 'English' },
   { code: 'kn', label: 'Kannada', native: 'ಕನ್ನಡ' },
+  { code: 'hi', label: 'Hindi', native: 'हिन्दी' },
+  { code: 'te', label: 'Telugu', native: 'తెలుగు' },
+  { code: 'ta', label: 'Tamil', native: 'தமிழ்' },
+  { code: 'ml', label: 'Malayalam', native: 'മലയാളം' },
+  { code: 'mr', label: 'Marathi', native: 'मराठी' },
+  { code: 'bn', label: 'Bengali', native: 'বাংলা' },
+  { code: 'gu', label: 'Gujarati', native: 'ગુજરાતી' },
+  { code: 'pa', label: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
+  { code: 'or', label: 'Odia', native: 'ଓଡ଼ିଆ' },
+  { code: 'ur', label: 'Urdu', native: 'اُردُو' },
 ];
 
 export interface UnavailableLanguageOption extends LanguageOption {
@@ -49,21 +59,36 @@ export interface UnavailableLanguageOption extends LanguageOption {
 }
 
 /**
- * Languages shown in the UI but explicitly marked as unavailable, because the
- * current backend rejects their language codes. We never silently fall back to
- * another language and label it as this one.
+ * Languages shown in the UI but explicitly marked as unavailable for
+ * text-to-speech, because the installed edge-tts voices cannot render them
+ * (Punjabi has no dedicated voice and is intermittent; Odia has no voice at
+ * all). We never silently fall back to another language and label it as this
+ * one — the backend returns a clear "voice unavailable" error instead.
  */
 export const UNAVAILABLE_LANGUAGES: UnavailableLanguageOption[] = [
   {
-    code: 'hi',
-    label: 'Hindi',
-    native: 'हिन्दी',
-    reason: 'Not available yet — the Saral backend translation model currently supports English and Kannada only.',
+    code: 'pa',
+    label: 'Punjabi',
+    native: 'ਪੰਜਾਬੀ',
+    reason: 'Audio is not reliably available for Punjabi yet — the Saral backend has no dedicated Punjabi voice.',
+  },
+  {
+    code: 'or',
+    label: 'Odia',
+    native: 'ଓଡ଼ିଆ',
+    reason: 'Audio is not available for Odia yet — the Saral backend has no Odia voice.',
   },
 ];
 
+/** Language codes the backend cannot currently generate audio for. */
+export const TTS_UNAVAILABLE_LANGUAGES = UNAVAILABLE_LANGUAGES.map((language) => language.code);
+
 export function isSupportedLanguage(code: string): boolean {
   return SUPPORTED_LANGUAGES.some((language) => language.code === code);
+}
+
+export function isTtsAvailable(code: string): boolean {
+  return isSupportedLanguage(code) && !TTS_UNAVAILABLE_LANGUAGES.includes(code);
 }
 
 export interface BaseUrlValidation {

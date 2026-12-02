@@ -86,15 +86,15 @@ async def tts_endpoint(request: TTSRequest) -> dict:
                 voice=request.voice,
                 speed=request.speed
             )
-        except TTSServiceError as e:
-            logger.error(f"TTS service error: {str(e)}")
+        except TTSVoiceError as e:
+            logger.error(f"TTS voice error: {str(e)}")
             raise HTTPException(
                 status_code=503,
                 detail={
                     "success": False,
                     "error": {
-                        "code": "TTS_SERVICE_ERROR",
-                        "message": "Text-to-speech service unavailable. Please try again later."
+                        "code": "TTS_VOICE_UNAVAILABLE",
+                        "message": "Requested voice is not available. Please try a different language or voice."
                     }
                 }
             )
@@ -110,15 +110,15 @@ async def tts_endpoint(request: TTSRequest) -> dict:
                     }
                 }
             )
-        except TTSVoiceError as e:
-            logger.error(f"TTS voice error: {str(e)}")
+        except TTSServiceError as e:
+            logger.error(f"TTS service error: {str(e)}")
             raise HTTPException(
                 status_code=503,
                 detail={
                     "success": False,
                     "error": {
-                        "code": "TTS_VOICE_UNAVAILABLE",
-                        "message": "Requested voice is not available. Please try a different language or voice."
+                        "code": "TTS_SERVICE_ERROR",
+                        "message": "Text-to-speech service unavailable. Please try again later."
                     }
                 }
             )

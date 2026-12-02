@@ -17,11 +17,6 @@ export function EditProfile() {
   const [preferredLanguage, setPreferredLanguage] = useState<string>('kn');
   const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
 
-  // Preferences (loaded from localStorage)
-  const [readingLevel, setReadingLevel] = useState<'standard' | 'ultra-simple'>('standard');
-  const [speechSpeed, setSpeechSpeed] = useState(1.0);
-  const [highContrast, setHighContrast] = useState(false);
-
   // Security
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -31,7 +26,7 @@ export function EditProfile() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState({ score: 0, label: '' });
 
-  // Load user data and preferences on mount
+  // Load user data on mount
   useEffect(() => {
     if (user) {
       setFullName(user.full_name);
@@ -40,34 +35,7 @@ export function EditProfile() {
         setProfilePicturePreview(user.profile_picture_url);
       }
     }
-    // Load preferences from localStorage
-    const prefs = loadPreferences();
-    setReadingLevel(prefs.readingLevel);
-    setSpeechSpeed(prefs.speechSpeed);
-    setHighContrast(prefs.highContrast);
   }, [user]);
-
-  const loadPreferences = (): { readingLevel: 'standard' | 'ultra-simple'; speechSpeed: number; highContrast: boolean } => {
-    try {
-      const stored = localStorage.getItem('saral_user_preferences');
-      if (stored) {
-        return { ...defaultPreferences, ...JSON.parse(stored) };
-      }
-    } catch {
-      // Ignore parse errors
-    }
-    return defaultPreferences;
-  };
-
-  const defaultPreferences = {
-    readingLevel: 'standard' as 'standard' | 'ultra-simple',
-    speechSpeed: 1.0,
-    highContrast: false,
-  };
-
-  const savePreferences = (prefs: { readingLevel: 'standard' | 'ultra-simple'; speechSpeed: number; highContrast: boolean }) => {
-    localStorage.setItem('saral_user_preferences', JSON.stringify(prefs));
-  };
 
   const handleProfilePictureChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -101,21 +69,6 @@ export function EditProfile() {
       setIsSaving(false);
     }
   }, [fullName, preferredLanguage, updateProfile]);
-
-  const handleSavePreferences = useCallback(async () => {
-    setIsSaving(true);
-    setError(null);
-    try {
-      const prefs = { readingLevel, speechSpeed, highContrast };
-      savePreferences(prefs);
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (err: any) {
-      setError(err.message || 'Failed to save preferences');
-    } finally {
-      setIsSaving(false);
-    }
-  }, [readingLevel, speechSpeed, highContrast]);
 
   const handleChangePassword = useCallback(async () => {
     if (newPassword !== confirmNewPassword) {
@@ -175,7 +128,7 @@ export function EditProfile() {
           Account & Profile Settings
         </h1>
         <p className="font-medium mt-1" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1.125rem', color: '#4d4632' }}>
-          Manage your personal details, audio preferences, and security.
+          Manage your personal details and account security.
         </p>
       </div>
 
@@ -189,7 +142,7 @@ export function EditProfile() {
               </div>
               <div>
                 <p className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', color: '#1b1b1e' }}>Profile details updated successfully!</p>
-                <p className="font-sm text-sm" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>Your reading preferences and audio speed changes are active across all Saral devices.</p>
+                <p className="font-sm text-sm" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>Your changes are active across all Saral devices.</p>
               </div>
             </div>
             <button
@@ -245,18 +198,18 @@ export function EditProfile() {
                   )}
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', color: '#1b1b1e' }}>Profile Portrait</span>
+                  <span className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', color: '#1b1b1e' }}>Profile photo</span>
                   <span className="font-sm text-sm" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>Accepted formats: JPG, PNG or WebP. Max 4MB.</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <label className="cursor-pointer bg-[#735c00] text-white hover:bg-[#574500] font-bold px-4 py-2.5 rounded-lg shadow-sm transition-all flex items-center gap-1.5 active:translate-y-0.5" style={{ border: '2px solid #1b1b1e', fontFamily: 'Plus Jakarta Sans', fontSize: '0.875rem' }} htmlFor="avatar-input">
                   <span className="material-symbols-outlined text-[18px]">photo_camera</span>
-                  <span>Change Avatar</span>
+                  <span>Change avatar</span>
                 </label>
                 <input accept="image/*" className="hidden" id="avatar-input" type="file" onChange={handleProfilePictureChange} />
                 <button className="bg-[#e4e1e5] hover:bg-[#dcd9dd] font-bold text-[#1b1b1e] px-4 py-2.5 rounded-lg transition-all" type="button" style={{ border: '2px solid #1b1b1e', fontFamily: 'Plus Jakarta Sans', fontSize: '0.875rem' }}>
-                  Remove
+                  Remove photo
                 </button>
               </div>
             </div>
@@ -279,7 +232,7 @@ export function EditProfile() {
 
               {/* Language Dropdown */}
               <div className="flex flex-col gap-1.5">
-                <label className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '0.875rem', color: '#1b1b1e' }} htmlFor="language-select">Preferred Primary Language</label>
+                <label className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '0.875rem', color: '#1b1b1e' }} htmlFor="language-select">Preferred language</label>
                 <div className="relative">
                   <select
                     className="w-full appearance-none bg-[#f6f2f7] focus:bg-white font-medium text-[#1b1b1e] px-4 py-3 pr-10 rounded-lg focus:outline-none transition-all cursor-pointer shadow-inner"
@@ -320,92 +273,10 @@ export function EditProfile() {
             </div>
           </section>
 
-          {/* Section 2: Audio & Accessibility Preferences */}
+          {/* Section 2: Security & Password Update */}
           <section className="flex flex-col gap-6">
             <div className="flex items-center gap-2 pb-1">
               <span className="font-extrabold uppercase text-xs px-2.5 py-0.5 rounded" style={{ fontFamily: 'Plus Jakarta Sans', color: '#FACC15', backgroundColor: '#735c00', border: '2px solid #1b1b1e' }}>02</span>
-              <h2 className="font-extrabold tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1.125rem', color: '#1b1b1e' }}>Audio & Simplification Preferences</h2>
-            </div>
-
-            {/* Reading Level Radios */}
-            <div className="flex flex-col gap-2">
-              <span className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '0.875rem', color: '#1b1b1e' }}>Target Reading Complexity</span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="relative flex flex-col p-4 rounded-xl bg-[#f6f2f7] hover:bg-[#e4e1e5] cursor-pointer transition-all has-[:checked]:bg-[#FACC15]" style={{ border: '2px solid #1b1b1e' }}>
-                  <input checked={readingLevel === 'standard'} className="peer sr-only" name="reading-level" type="radio" value="standard" onChange={() => setReadingLevel('standard')} />
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', color: '#1b1b1e' }}>Standard Plain Language</span>
-                    <div className="w-5 h-5 rounded-full bg-white peer-checked:bg-[#1b1b1e] flex items-center justify-center" style={{ border: '2px solid #1b1b1e' }}>
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#735c00] peer-checked:bg-white" />
-                    </div>
-                  </div>
-                  <span className="font-sm text-sm" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>6th Grade reading level. Keeps essential legal technicalities with clear explanations.</span>
-                </label>
-                <label className="relative flex flex-col p-4 rounded-xl bg-[#f6f2f7] hover:bg-[#e4e1e5] cursor-pointer transition-all has-[:checked]:bg-[#FACC15]" style={{ border: '2px solid #1b1b1e' }}>
-                  <input className="peer sr-only" name="reading-level" type="radio" value="ultra-simple" onChange={() => setReadingLevel('ultra-simple')} />
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', color: '#1b1b1e' }}>Ultra Simple Mode</span>
-                    <div className="w-5 h-5 rounded-full bg-white peer-checked:bg-[#1b1b1e] flex items-center justify-center" style={{ border: '2px solid #1b1b1e' }}>
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#735c00] peer-checked:bg-white" />
-                    </div>
-                  </div>
-                  <span className="font-sm text-sm" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>3rd Grade reading level. Conversational everyday analogies and shortest sentence spans.</span>
-                </label>
-              </div>
-            </div>
-
-            {/* Speech Speed Range Slider */}
-            <div className="p-4 rounded-xl bg-[#f6f2f7] flex flex-col gap-3" style={{ border: '2px solid #1b1b1e' }}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', color: '#1b1b1e' }}>Default Voice Dictation Speed</span>
-                  <p className="font-sm text-sm" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>Controls Saral Text-to-Speech audio reader playback pace.</p>
-                </div>
-                <span className="font-bold bg-white px-3 py-1 rounded-lg text-[#1b1b1e] shadow-sm" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', border: '2px solid #1b1b1e' }}>{speechSpeed.toFixed(1)}x ({speechSpeed < 1.0 ? 'Slower' : speechSpeed > 1.0 ? speechSpeed >= 1.4 ? 'Fast' : 'Faster' : 'Normal'})</span>
-              </div>
-              <div className="pt-2">
-                <input
-                  className="w-full h-3 bg-[#e4e1e5] rounded-lg appearance-none cursor-pointer"
-                  id="speed-slider"
-                  max="1.5"
-                  min="0.8"
-                  step="0.1"
-                  type="range"
-                  value={speechSpeed}
-                  onChange={(e) => setSpeechSpeed(parseFloat(e.target.value))}
-                  style={{ accentColor: '#735c00' }}
-                />
-                <div className="flex justify-between font-bold text-xs" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>
-                  <span>0.8x (Slower)</span>
-                  <span>1.0x</span>
-                  <span>1.2x</span>
-                  <span>1.5x (Fast)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* High Contrast Mode Toggle */}
-            <div className="p-4 rounded-xl bg-[#f6f2f7] flex items-center justify-between gap-4" style={{ border: '2px solid #1b1b1e' }}>
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-sm" style={{ border: '2px solid #1b1b1e' }}>
-                  <span className="material-symbols-outlined text-[24px]" style={{ color: '#1b1b1e' }}>contrast</span>
-                </div>
-                <div>
-                  <span className="font-bold" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1rem', color: '#1b1b1e' }}>High-Contrast Document Mode</span>
-                  <p className="font-sm text-sm" style={{ fontFamily: 'Plus Jakarta Sans', color: '#5e5e5e' }}>Forces max-contrast backgrounds and thicker legibility typography.</p>
-                </div>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input className="sr-only peer" id="contrast-toggle" type="checkbox" checked={highContrast} onChange={(e) => setHighContrast(e.target.checked)} />
-                <div className="w-14 h-8 bg-[#e4e1e5] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[#735c00] shadow-inner" style={{ border: '2px solid #1b1b1e' }} />
-              </label>
-            </div>
-          </section>
-
-          {/* Section 3: Security & Password Update */}
-          <section className="flex flex-col gap-6">
-            <div className="flex items-center gap-2 pb-1">
-              <span className="font-extrabold uppercase text-xs px-2.5 py-0.5 rounded" style={{ fontFamily: 'Plus Jakarta Sans', color: '#FACC15', backgroundColor: '#735c00', border: '2px solid #1b1b1e' }}>03</span>
               <h2 className="font-extrabold tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '1.125rem', color: '#1b1b1e' }}>Security & Password</h2>
             </div>
 
@@ -522,22 +393,12 @@ export function EditProfile() {
               </button>
               <button
                 type="button"
-                onClick={handleSavePreferences}
-                disabled={isSaving}
-                className="bg-[#735c00] text-white hover:bg-[#574500] font-bold px-6 py-3 rounded-xl shadow-md active:translate-y-0.5 transition-all flex items-center gap-2"
-                style={{ border: '2px solid #1b1b1e', fontFamily: 'Plus Jakarta Sans', fontSize: '0.875rem' }}
-              >
-                <span className="material-symbols-outlined text-[18px]">save</span>
-                <span>{isSaving ? 'Saving...' : 'Save Preferences'}</span>
-              </button>
-              <button
-                type="button"
                 onClick={handleChangePassword}
                 disabled={isSaving}
                 className="bg-[#735c00] text-white hover:bg-[#574500] font-bold px-6 py-3 rounded-xl shadow-md active:translate-y-0.5 transition-all flex items-center gap-2"
                 style={{ border: '2px solid #1b1b1e', fontFamily: 'Plus Jakarta Sans', fontSize: '0.875rem' }}
               >
-                <span className="material-symbols-outlined text-[18px]">save</span>
+                <span className="material-symbols-outlined text-[18px]">lock</span>
                 <span>{isSaving ? 'Saving...' : 'Change Password'}</span>
               </button>
               <button

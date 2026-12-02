@@ -6,6 +6,7 @@ type AudioPlaybackSectionProps = {
 };
 
 import { SUPPORTED_LANGUAGES } from '../services/languageConfig';
+import { voiceLabelFor, progressPercent, formatTime } from './audioPlayerHelpers';
 
 const speedOptions = [0.75, 1, 1.25, 1.5, 2] as const;
 
@@ -16,7 +17,7 @@ export default function AudioPlaybackSection({ initialText }: AudioPlaybackSecti
   const [ttsResult, setTtsResult] = useState<TTSResponse | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [speed, setSpeed] = useState(1);
@@ -35,31 +36,56 @@ export default function AudioPlaybackSection({ initialText }: AudioPlaybackSecti
     }
   }, [initialText, userHasEdited]);
 
+  // Attach real audio-element listeners whenever a new audio source is created.
+  // This effect depends on ttsResult so it re-runs after generate() builds the
+  // new Audio element, which is when audioRef.current becomes non-null.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const updateProgress = () => {
-      if (audio.duration) {
-        setDuration(audio.duration);
-        setProgress((audio.currentTime / audio.duration) * 100);
-      }
+    const handleLoaded = () => {
+      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
     };
-
-    const handleTimeUpdate = () => updateProgress();
+    const handleTime = () => setCurrentTime(audio.currentTime);
+    const handlePlay = () => setPlaying(true);
+    const handlePause = () => setPlaying(false);
     const handleEnded = () => {
       setPlaying(false);
-      setProgress(0);
+      setCurrentTime(0);
+      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    };
+    const handleError = () => {
+      setPlaying(false);
+      setError('Audio could not be played. Please generate it again.');
     };
 
-    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('loadedmetadata', handleLoaded);
+    audio.addEventListener('durationchange', handleLoaded);
+    audio.addEventListener('timeupdate', handleTime);
+    audio.addEventListener('play', handlePlay);
+    audio.addEventListener('pause', handlePause);
     audio.addEventListener('ended', handleEnded);
-    audio.addEventListener('loadedmetadata', updateProgress);
+    audio.addEventListener('error', handleError);
 
     return () => {
-      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('loadedmetadata', handleLoaded);
+      audio.removeEventListener('durationchange', handleLoaded);
+      audio.removeEventListener('timeupdate', handleTime);
+      audio.removeEventListener('play', handlePlay);
+      audio.removeEventListener('pause', handlePause);
       audio.removeEventListener('ended', handleEnded);
-      audio.removeEventListener('loadedmetadata', updateProgress);
+      audio.removeEventListener('error', handleError);
+    };
+  }, [ttsResult]);
+
+  // Clean up the audio element on unmount.
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
+        audioRef.current = null;
+      }
     };
   }, []);
 
@@ -73,22 +99,28 @@ export default function AudioPlaybackSection({ initialText }: AudioPlaybackSecti
     setLoading(true);
     setError(null);
     setTtsResult(null);
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
 
     try {
       const response = await synthesizeSpeech(text, selectedLanguage);
       setTtsResult(response);
 
+      // Tear down any previous audio instance before creating a new one.
       if (audioRef.current) {
         audioRef.current.pause();
+        audioRef.current.src = '';
       }
 
       const audioUrl = getAudioUrl(response.audio_url);
       const audio = new Audio(audioUrl);
       audio.volume = 1;
       audio.playbackRate = speed;
+      audio.preload = 'metadata';
       audioRef.current = audio;
 
-      // Do NOT auto-play - user will click the play button to start playback
+      // Do NOT auto-play - user will click the play button to start playback.
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Audio generation failed.');
     } finally {
@@ -102,23 +134,19 @@ export default function AudioPlaybackSection({ initialText }: AudioPlaybackSecti
 
     if (playing) {
       audio.pause();
-      setPlaying(false);
     } else {
       audio.play().catch(() => setError('Playback failed.'));
-      setPlaying(true);
     }
   };
 
-
-
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const audio = audioRef.current;
-    if (!audio || !audio.duration) return;
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
-    const clickPosition = (e.clientX - rect.left) / rect.width;
+    const clickPosition = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
     audio.currentTime = clickPosition * audio.duration;
-    setProgress(clickPosition * 100);
+    setCurrentTime(audio.currentTime);
   };
 
   const handleSpeedChange = (newSpeed: number) => {
@@ -128,11 +156,8 @@ export default function AudioPlaybackSection({ initialText }: AudioPlaybackSecti
     }
   };
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
+  const progress = progressPercent(currentTime, duration);
+  const voiceLabel = voiceLabelFor(selectedLanguage);
 
   return (
     <section className="max-w-7xl mx-auto px-6 lg:px-12 py-12 reveal-section" id="audio-playback">
@@ -190,35 +215,35 @@ export default function AudioPlaybackSection({ initialText }: AudioPlaybackSecti
                     <span className="w-[2px] h-4 bg-black rounded-full"></span>
                     <span className="w-[2px] h-[6px] bg-black rounded-full"></span>
                   </div>
-                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider">Voice: {selectedLanguage === 'kn' ? 'Kannada Neural' : 'English US'}</span>
+                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider">Voice: {voiceLabel}</span>
                 </div>
-                <div className="w-full h-2 bg-neutral-200 stroke-border-thin rounded-full overflow-hidden" onClick={handleProgressClick}>
+                <div className="w-full h-2 bg-neutral-200 stroke-border-thin rounded-full overflow-hidden cursor-pointer" onClick={handleProgressClick}>
                   <div
                     className="h-full bg-black transition-all duration-100"
                     style={{ width: `${progress}%` }}
                   ></div>
                 </div>
                 <div className="flex justify-between text-[10px] font-bold text-neutral-500 mt-1">
-                  <span>{formatTime(audioRef.current?.currentTime || 0)}</span>
+                  <span>{formatTime(currentTime)}</span>
                   <span>{duration > 0 ? formatTime(duration) : '0:00'}</span>
                 </div>
               </div>
-<div className="flex items-center gap-2 flex-shrink-0">
-                  <div className="flex items-center gap-2">
-                    {speedOptions
-                      .filter(s => s !== 1)
-                      .map((s) => (
-                        <button
-                          key={s}
-                          className={`btn-tactile text-xs font-bold px-3 py-1.5 rounded-full stroke-border flex items-center gap-1.5 cursor-pointer transition-all ${speed === s ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100 text-black'}`}
-                          onClick={() => handleSpeedChange(s)}
-                          type="button"
-                        >
-                          <span>{s}×</span>
-                        </button>
-                      ))}
-                  </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center gap-2">
+                  {speedOptions
+                    .filter(s => s !== 1)
+                    .map((s) => (
+                      <button
+                        key={s}
+                        className={`btn-tactile text-xs font-bold px-3 py-1.5 rounded-full stroke-border flex items-center gap-1.5 cursor-pointer transition-all ${speed === s ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100 text-black'}`}
+                        onClick={() => handleSpeedChange(s)}
+                        type="button"
+                      >
+                        <span>{s}×</span>
+                      </button>
+                    ))}
                 </div>
+              </div>
             </div>
             <button className="btn-tactile w-full bg-black hover:bg-neutral-900 text-white font-extrabold text-sm py-4 rounded-xl stroke-border flex items-center justify-center gap-2 group cursor-pointer disabled:opacity-70 disabled:cursor-wait" disabled={loading} onClick={handleGenerateAudio} type="button">
               <span>{loading ? 'Generating Audio...' : (ttsResult ? 'Regenerate Audio →' : 'Play Audio →')}</span>

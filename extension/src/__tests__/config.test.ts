@@ -6,10 +6,12 @@ import {
   DEFAULT_BASE_URL,
   MAX_FILE_SIZE_MB,
   SUPPORTED_LANGUAGES,
+  TTS_UNAVAILABLE_LANGUAGES,
   UNAVAILABLE_LANGUAGES,
   formatBytes,
   getFileExtension,
   isSupportedLanguage,
+  isTtsAvailable,
   joinUrl,
   toHostPermission,
   validateBaseUrl,
@@ -74,21 +76,32 @@ test('getFileExtension lowercases the extension', () => {
   assert.equal(getFileExtension('trailing.'), '');
 });
 
-test('supported languages match what the backend accepts', () => {
+test('supported languages match the 12 the backend accepts', () => {
   assert.deepEqual(
     SUPPORTED_LANGUAGES.map((language) => language.code),
-    ['en', 'kn'],
+    ['en', 'kn', 'hi', 'te', 'ta', 'ml', 'mr', 'bn', 'gu', 'pa', 'or', 'ur'],
   );
   assert.equal(isSupportedLanguage('en'), true);
   assert.equal(isSupportedLanguage('kn'), true);
-  assert.equal(isSupportedLanguage('hi'), false);
+  assert.equal(isSupportedLanguage('hi'), true);
+  assert.equal(isSupportedLanguage('pa'), true);
+  assert.equal(isSupportedLanguage('fr'), false);
 });
 
-test('Hindi is advertised as unavailable rather than silently supported', () => {
-  const hindi = UNAVAILABLE_LANGUAGES.find((language) => language.code === 'hi');
-  assert.ok(hindi, 'Hindi should be listed as an unavailable language');
-  assert.match(hindi.reason, /English and Kannada/);
-  assert.equal(isSupportedLanguage(hindi.code), false);
+test('Punjabi and Odia are advertised as TTS-unavailable, not silently supported', () => {
+  const codes = UNAVAILABLE_LANGUAGES.map((language) => language.code);
+  assert.deepEqual(codes, ['pa', 'or']);
+  assert.deepEqual(TTS_UNAVAILABLE_LANGUAGES, ['pa', 'or']);
+  // Translation still works for them...
+  assert.equal(isSupportedLanguage('pa'), true);
+  assert.equal(isSupportedLanguage('or'), true);
+  // ...but audio does not.
+  assert.equal(isTtsAvailable('pa'), false);
+  assert.equal(isTtsAvailable('or'), false);
+  assert.equal(isTtsAvailable('hi'), true);
+  assert.equal(isTtsAvailable('en'), true);
+  const odia = UNAVAILABLE_LANGUAGES.find((language) => language.code === 'or');
+  assert.match(odia?.reason ?? '', /Odia/);
 });
 
 test('the file allow list mirrors the backend validation', () => {

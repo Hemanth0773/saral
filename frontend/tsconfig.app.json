@@ -25,5 +25,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../shared/saral-ui"]
+  "include": ["src", "../shared/saral-ui"],
+  "exclude": ["src/__tests__"]
 }
