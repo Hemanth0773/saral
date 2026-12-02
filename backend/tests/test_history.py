@@ -170,10 +170,13 @@ class TestDatabaseSession:
 class TestHistoryService:
     """Test history service operations with SQLite test database."""
 
+    TEST_USER_ID = "test_user_123"
+
     def test_record_history_creates_record(self, db_session):
         """Test that record_history creates a new history record."""
         record = history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_test_123",
             filename="test.pdf",
             processing_status="completed",
@@ -189,11 +192,13 @@ class TestHistoryService:
         assert record.processing_status == "completed"
         assert record.simplified_text == "Simplified text"
         assert record.validation_status == "PASS"
+        assert record.user_id == self.TEST_USER_ID
 
     def test_record_history_generates_id(self, db_session):
         """Test that record_history generates a unique ID."""
         record = history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_test_456",
         )
 
@@ -204,6 +209,7 @@ class TestHistoryService:
         """Test that record_history sets created_at and updated_at."""
         record = history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_test_789",
         )
 
@@ -214,12 +220,13 @@ class TestHistoryService:
         """Test retrieving history by document_id."""
         history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_retrieve_test",
             filename="document.pdf",
             simplified_text="Test content",
         )
 
-        records = history_service.get_history_by_document_id(db_session, "doc_retrieve_test")
+        records = history_service.get_history_by_document_id(db_session, "doc_retrieve_test", user_id=self.TEST_USER_ID)
 
         assert len(records) == 1
         assert records[0].document_id == "doc_retrieve_test"
@@ -227,24 +234,24 @@ class TestHistoryService:
 
     def test_get_history_by_document_id_not_found(self, db_session):
         """Test retrieving history for a nonexistent document."""
-        records = history_service.get_history_by_document_id(db_session, "doc_nonexistent")
+        records = history_service.get_history_by_document_id(db_session, "doc_nonexistent", user_id=self.TEST_USER_ID)
         assert len(records) == 0
 
     def test_multiple_records_same_document_id(self, db_session):
         """Test that same document_id can have multiple records (re-processing)."""
-        history_service.record_history(db=db_session, document_id="doc_multi_test")
-        history_service.record_history(db=db_session, document_id="doc_multi_test")
-        history_service.record_history(db=db_session, document_id="doc_multi_test")
+        history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id="doc_multi_test")
+        history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id="doc_multi_test")
+        history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id="doc_multi_test")
 
-        records = history_service.get_history_by_document_id(db_session, "doc_multi_test")
+        records = history_service.get_history_by_document_id(db_session, "doc_multi_test", user_id=self.TEST_USER_ID)
         assert len(records) == 3
 
     def test_list_history_default_pagination(self, db_session):
         """Test listing history with default pagination."""
         for i in range(3):
-            history_service.record_history(db=db_session, document_id=f"doc_list_{i}")
+            history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id=f"doc_list_{i}")
 
-        result = history_service.list_history(db_session, page=1, limit=10)
+        result = history_service.list_history(db_session, user_id=self.TEST_USER_ID, page=1, limit=10)
 
         assert result["total"] == 3
         assert len(result["items"]) == 3
@@ -255,34 +262,34 @@ class TestHistoryService:
     def test_list_history_pagination(self, db_session):
         """Test listing history with pagination."""
         for i in range(5):
-            history_service.record_history(db=db_session, document_id=f"doc_page_{i}")
+            history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id=f"doc_page_{i}")
 
-        result = history_service.list_history(db_session, page=1, limit=2)
+        result = history_service.list_history(db_session, user_id=self.TEST_USER_ID, page=1, limit=2)
 
         assert result["total"] == 5
         assert len(result["items"]) == 2
         assert result["page"] == 1
         assert result["total_pages"] == 3
 
-        result_page3 = history_service.list_history(db_session, page=3, limit=2)
+        result_page3 = history_service.list_history(db_session, user_id=self.TEST_USER_ID, page=3, limit=2)
         assert len(result_page3["items"]) == 1
 
     def test_list_history_clamps_limit(self, db_session):
         """Test that limit is clamped to 50 maximum."""
-        result = history_service.list_history(db_session, page=1, limit=100)
+        result = history_service.list_history(db_session, user_id=self.TEST_USER_ID, page=1, limit=100)
         assert result["limit"] == 50
 
     def test_list_history_clamps_page(self, db_session):
         """Test that page is clamped to minimum 1."""
-        result = history_service.list_history(db_session, page=-5, limit=10)
+        result = history_service.list_history(db_session, user_id=self.TEST_USER_ID, page=-5, limit=10)
         assert result["page"] == 1
 
     def test_list_history_newest_first(self, db_session):
         """Test that history list returns newest records first."""
         for i in range(3):
-            history_service.record_history(db=db_session, document_id=f"doc_order_{i}")
+            history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id=f"doc_order_{i}")
 
-        result = history_service.list_history(db_session, page=1, limit=10)
+        result = history_service.list_history(db_session, user_id=self.TEST_USER_ID, page=1, limit=10)
 
         timestamps = [r.created_at for r in result["items"]]
         for i in range(len(timestamps) - 1):
@@ -292,12 +299,14 @@ class TestHistoryService:
         """Test updating processing status."""
         history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_update_test",
             processing_status="pending",
         )
 
         updated = history_service.update_processing_status(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_update_test",
             status="completed",
         )
@@ -309,30 +318,35 @@ class TestHistoryService:
         """Test updating status for nonexistent document."""
         result = history_service.update_processing_status(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_nonexistent",
             status="completed",
         )
         assert result is None
 
     def test_delete_history_by_document_id(self, db_session):
-        """Test deleting history records."""
-        history_service.record_history(db=db_session, document_id="doc_delete_test_1")
-        history_service.record_history(db=db_session, document_id="doc_delete_test_2")
-        history_service.record_history(db=db_session, document_id="doc_delete_test_1")
+        """Test deleting history records by their IDs."""
+        record1 = history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id="doc_delete_test_1")
+        history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id="doc_delete_test_2")
+        record3 = history_service.record_history(db=db_session, user_id=self.TEST_USER_ID, document_id="doc_delete_test_1")
 
-        records_before = history_service.get_history_by_document_id(db_session, "doc_delete_test_1")
+        records_before = history_service.get_history_by_document_id(db_session, "doc_delete_test_1", user_id=self.TEST_USER_ID)
         assert len(records_before) == 2
 
-        deleted = history_service.delete_history_by_document_id(db_session, "doc_delete_test_1")
-        assert deleted == 2
+        # Delete each record by its history ID
+        deleted1 = history_service.delete_history_by_id(db_session, record1.id, user_id=self.TEST_USER_ID)
+        deleted3 = history_service.delete_history_by_id(db_session, record3.id, user_id=self.TEST_USER_ID)
+        assert deleted1 is True
+        assert deleted3 is True
 
-        records_after = history_service.get_history_by_document_id(db_session, "doc_delete_test_1")
+        records_after = history_service.get_history_by_document_id(db_session, "doc_delete_test_1", user_id=self.TEST_USER_ID)
         assert len(records_after) == 0
 
     def test_serialize_history_record(self, db_session):
         """Test that history record is properly serialized."""
         record = history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_serialize_test",
             filename="test.pdf",
             processing_status="completed",
@@ -367,6 +381,7 @@ class TestHistoryService:
         """Test serialization handles None validation_warnings."""
         record = history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_none_warnings",
         )
 
@@ -377,6 +392,7 @@ class TestHistoryService:
         """Test serialization handles None simplified_text."""
         record = history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_none_text",
         )
 
@@ -387,10 +403,11 @@ class TestHistoryService:
         """Test retrieving history by record ID."""
         record = history_service.record_history(
             db=db_session,
+            user_id=self.TEST_USER_ID,
             document_id="doc_by_id_test",
         )
 
-        retrieved = history_service.get_history_by_id(db_session, record.id)
+        retrieved = history_service.get_history_by_id(db_session, record.id, user_id=self.TEST_USER_ID)
 
         assert retrieved is not None
         assert retrieved.id == record.id
@@ -398,7 +415,7 @@ class TestHistoryService:
 
     def test_get_history_by_id_not_found(self, db_session):
         """Test retrieving nonexistent history record by ID."""
-        result = history_service.get_history_by_id(db_session, "nonexistent-id")
+        result = history_service.get_history_by_id(db_session, "nonexistent-id", user_id=self.TEST_USER_ID)
         assert result is None
 
     def test_database_error_handling(self):
@@ -410,6 +427,7 @@ class TestHistoryService:
         with pytest.raises(history_service.DatabaseError):
             history_service.record_history(
                 db=mock_db,
+                user_id=self.TEST_USER_ID,
                 document_id="doc_error_test",
             )
 

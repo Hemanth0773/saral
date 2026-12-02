@@ -410,6 +410,34 @@ def _content_words(text: str) -> List[str]:
     return [word for word in words if len(word) > 2 and word not in stop_words]
 
 
+def _stem(word: str) -> str:
+    """
+    Reduce a content word to a loose stem so a reworded rule still matches.
+
+    This is deliberately light: it only normalises the differences that a
+    faithful rewrite routinely introduces (British/American spelling, simple
+    plurals). It is not a full lemmatiser and never invents content - it only
+    stops a rule from being reported as missing when its words are present in
+    a slightly different surface form (e.g. "programmes" vs "program").
+    """
+    if len(word) <= 3:
+        return word
+
+    if word.endswith("programmes"):
+        return "program"
+    if word.endswith("programme"):
+        return "program"
+
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith("ses") or word.endswith("xes") or word.endswith("zes") \
+            or word.endswith("ches") or word.endswith("shes"):
+        return word[:-2]
+    if word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
 def detect_missing_rules(original_text: str, simplified_text: str) -> List[str]:
     """
     Finds rules of the source that do not appear in the simplified text.
@@ -435,13 +463,20 @@ def detect_missing_rules(original_text: str, simplified_text: str) -> List[str]:
         return []
 
     simplified_lower = simplified_text.lower()
+    simplified_stems = {
+        _stem(token)
+        for token in re.findall(r"[a-z0-9%]+", simplified_lower)
+    }
     missing: List[str] = []
 
     for rule in rules:
         words = _content_words(rule)
         if len(words) < 4:
             continue
-        present = sum(1 for word in words if word in simplified_lower)
+        present = sum(
+            1 for word in words
+            if word in simplified_lower or _stem(word) in simplified_stems
+        )
         # A rule is only reported when almost none of its content survived.
         # A reworded rule keeps most of its words, so a paraphrase is not
         # reported - only a rule that is really gone.

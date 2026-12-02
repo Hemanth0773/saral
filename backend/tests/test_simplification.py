@@ -75,10 +75,11 @@ class TestLLMProvider:
     def test_gemini_provider_without_api_key(self):
         """Test Gemini provider without API key raises error"""
         with patch.object(llm_service.settings, 'LLM_API_KEY', ''):
-            with patch.object(llm_service.settings, 'LLM_PROVIDER', 'gemini'):
-                with pytest.raises(llm_service.LLMServiceError) as exc_info:
-                    llm_service.GeminiProvider()
-                assert "API key not configured" in str(exc_info.value)
+            with patch.object(llm_service.settings, 'GEMINI_API_KEY', ''):
+                with patch.object(llm_service.settings, 'LLM_PROVIDER', 'gemini'):
+                    with pytest.raises(llm_service.LLMServiceError) as exc_info:
+                        llm_service.GeminiProvider()
+                    assert "API key not configured" in str(exc_info.value)
 
     def test_gemini_provider_simplification_mock(self):
         """Test Gemini provider simplification with mocked API call"""

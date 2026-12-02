@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 
 from app.core.config import settings
 from app.core.logging import setup_logging
-from app.api.routes import health, documents, simplification, extraction, validation, readability, translation, tts, history
+from app.api.routes import health, documents, simplification, extraction, validation, readability, translation, tts, history, auth, user
 from app.schemas.document import ErrorResponse
 from app.db import database as db_module
 
@@ -158,6 +158,8 @@ app.add_middleware(
 
 # Include routes
 app.include_router(health.router, prefix="/api", tags=["health"])
+app.include_router(auth.router, prefix="/api", tags=["authentication"])
+app.include_router(user.router, prefix="/api", tags=["user"])
 app.include_router(documents.router, prefix="/api", tags=["documents"])
 app.include_router(simplification.router, prefix="/api", tags=["simplification"])
 app.include_router(extraction.router, prefix="/api", tags=["extraction"])

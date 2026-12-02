@@ -1,6 +1,6 @@
 """
 Text-to-Speech service using Microsoft Edge TTS.
-Converts text to speech audio for English and Kannada languages.
+Converts text to speech audio for all supported Saral languages.
 """
 
 import os
@@ -11,6 +11,8 @@ from typing import Dict, Optional, Tuple
 
 from app.core.config import settings
 from app.core.logging import get_logger
+from app.core.languages import SUPPORTED_LANGUAGES
+from app.schemas.tts import TTSRequest, TTSResponse
 
 logger = get_logger(__name__)
 
@@ -42,8 +44,9 @@ class TTSService:
     Uses the edge-tts library which provides free access to Microsoft's
     neural TTS voices without requiring an API key.
 
-    Supports English (en) and Kannada (kn) out of the box, with
-    extensible language/voice mapping.
+    Supports 12 Indian languages:
+    English, Hindi, Marathi, Bengali, Gujarati, Punjabi, Odia,
+    Tamil, Telugu, Kannada, Malayalam, Urdu.
     """
 
     _instance: Optional['TTSService'] = None
@@ -51,9 +54,21 @@ class TTSService:
 
     MAX_TEXT_LENGTH: int = settings.MAX_DOCUMENT_LENGTH
 
+    # Language voice mapping using Edge TTS voices
+    # Voice IDs verified against Edge TTS available voices
     LANGUAGE_VOICE_MAP: Dict[str, str] = {
         "en": "en-US-AriaNeural",
         "kn": "kn-IN-GaganNeural",
+        "hi": "hi-IN-MadhurNeural",
+        "te": "te-IN-MohanNeural",
+        "ta": "ta-IN-PallaviNeural",
+        "ml": "ml-IN-SobhanaNeural",
+        "mr": "mr-IN-AarohiNeural",
+        "bn": "bn-IN-TanishNeural",
+        "gu": "gu-IN-DhwaniNeural",
+        "pa": "pa-IN-GaganNeural",
+        "or": "or-IN-ChinmayNeural",
+        "ur": "ur-IN-GulNeural",
     }
 
     def __new__(cls) -> 'TTSService':

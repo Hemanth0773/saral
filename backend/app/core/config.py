@@ -5,6 +5,7 @@ Loads from environment variables with .env file support.
 
 from pydantic_settings import BaseSettings
 from typing import List
+from pathlib import Path
 
 
 class Settings(BaseSettings):
@@ -24,8 +25,10 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: List[str] = [
         "http://localhost:3000",
+        "http://localhost:5173",
         "http://localhost:8000",
         "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
         "http://127.0.0.1:8000",
     ]
     # Extra origins matched by pattern. Used for the Saral browser extension,
@@ -110,9 +113,16 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
 
+    # JWT Authentication
+    JWT_SECRET_KEY: str = ""  # Set in production via environment variable
+
     class Config:
         """Pydantic config"""
-        env_file = ".env"
+        # Resolve .env relative to the backend package, not the process working
+        # directory. A relative "env_file" is only found when the app is started
+        # from backend/; starting from the repo root (or an IDE/runner with a
+        # different CWD) silently skipped it and fell back to MockProvider.
+        env_file = str(Path(__file__).resolve().parents[2] / ".env")
         env_file_encoding = "utf-8"
         case_sensitive = True
 
