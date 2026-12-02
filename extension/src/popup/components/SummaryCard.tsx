@@ -10,6 +10,7 @@ type SummaryCardProps = {
   simplifiedText: string;
   translatedText: string | null;
   translatedLanguageLabel: string | null;
+  translationWarnings?: string[] | null;
   facts: FactItem[];
   hiddenFacts?: number;
   validationPassed: boolean;
@@ -19,6 +20,7 @@ type SummaryCardProps = {
   audioUrl: string | null;
   isTtsLoading: boolean;
   ttsError: string | null;
+  ttsUnavailableReason?: string | null;
   speed: number;
   onSpeedChange: (speed: number) => void;
   languages: LanguageOption[];
@@ -33,6 +35,7 @@ export default function SummaryCard({
   simplifiedText,
   translatedText,
   translatedLanguageLabel,
+  translationWarnings = null,
   facts,
   hiddenFacts = 0,
   validationPassed,
@@ -42,6 +45,7 @@ export default function SummaryCard({
   audioUrl,
   isTtsLoading,
   ttsError,
+  ttsUnavailableReason = null,
   speed,
   onSpeedChange,
   languages,
@@ -103,17 +107,52 @@ export default function SummaryCard({
             text={translatedText}
             className="text-[12px] font-medium leading-relaxed text-saral-ink"
           />
+          {translationWarnings && translationWarnings.length ? (
+            <div
+              role="status"
+              className="mt-2 rounded-lg bg-amber-50 p-2 text-[10px] font-bold text-amber-800"
+            >
+              <p className="flex items-start gap-1.5">
+                <WarningIcon className="mt-0.5 shrink-0 text-[13px]" aria-hidden="true" />
+                <span>
+                  The translation is ready, but Saral noticed {translationWarnings.length === 1 ? 'one thing' : `${translationWarnings.length} things`} to double-check:
+                </span>
+              </p>
+              <ul className="mt-1 list-disc pl-4">
+                {translationWarnings.slice(0, 3).map((warning) => (
+                  <li key={warning} className="mt-0.5 leading-snug">
+                    {warning}
+                  </li>
+                ))}
+              </ul>
+              {translationWarnings.length > 3 ? (
+                <p className="mt-1 pl-4">+{translationWarnings.length - 3} more note(s).</p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
       {/* ---- Audio ---- */}
-      <AudioDeck
-        audioUrl={audioUrl}
-        isLoading={isTtsLoading}
-        error={ttsError}
-        speed={speed}
-        onSpeedChange={onSpeedChange}
-      />
+      {ttsUnavailableReason ? (
+        <div
+          role="status"
+          className="rounded-xl border-2 border-saral-ink/20 bg-amber-50 p-2.5 text-[10px] font-bold text-amber-800"
+        >
+          <p className="flex items-start gap-1.5">
+            <WarningIcon className="mt-0.5 shrink-0 text-[13px]" aria-hidden="true" />
+            <span>{ttsUnavailableReason}</span>
+          </p>
+        </div>
+      ) : (
+        <AudioDeck
+          audioUrl={audioUrl}
+          isLoading={isTtsLoading}
+          error={ttsError}
+          speed={speed}
+          onSpeedChange={onSpeedChange}
+        />
+      )}
 
       {/* ---- Languages + copy ---- */}
       <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -137,19 +176,26 @@ export default function SummaryCard({
             );
           })}
 
-          {unavailableLanguages.map((language) => (
-            <button
-              key={language.code}
-              type="button"
-              disabled
-              aria-disabled="true"
-              title={language.reason}
-              className="brutal-pill-sm cursor-not-allowed bg-white px-2.5 py-1 text-[10px] font-bold text-saral-ink/40 line-through"
-            >
-              {language.native}
-              <span className="ml-1 no-underline">Unavailable</span>
-            </button>
-          ))}
+          {unavailableLanguages.map((language) => {
+            const isActive = language.code === activeLanguage;
+            return (
+              <button
+                key={language.code}
+                type="button"
+                onClick={() => onSelectLanguage(language.code)}
+                aria-pressed={isActive}
+                title={language.reason}
+                className={`brutal-pill-sm px-2.5 py-1 text-[10px] font-bold ${
+                  isActive
+                    ? 'bg-saral-yellow text-saral-ink font-extrabold'
+                    : 'bg-white text-saral-ink/60 hover:bg-neutral-100'
+                }`}
+              >
+                {language.native}
+                <span className="ml-1 text-[8px] uppercase">no audio</span>
+              </button>
+            );
+          })}
         </div>
 
         <button

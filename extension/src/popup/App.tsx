@@ -19,6 +19,7 @@ import {
   TARGET_GRADE_LEVEL,
   UNAVAILABLE_LANGUAGES,
   getFileExtension,
+  isTtsAvailable,
   joinUrl,
 } from '../shared/config';
 import { describeError, toSaralError } from '../shared/errors';
@@ -312,6 +313,7 @@ export default function App() {
       setIsTranslating(true);
       setBanner(null);
       try {
+        // The simplified text is always English, so the source is always 'en'.
         const result = await saralApi.translate(
           simplification.simplified_text,
           'en',
@@ -342,11 +344,16 @@ export default function App() {
   /* ------------------------------------------------------------------ */
   const handleReadAloud = useCallback(async () => {
     if (!simplification) return;
-    const useKannada = activeLanguage === 'kn' && translation?.translated_text;
-    const spokenText = useKannada
+    // Speak the translation in the selected language when one exists and the
+    // backend can render audio for it; otherwise read the English simplified
+    // text. Languages the backend cannot voice (Punjabi, Odia) are never
+    // silently read in English — the caller disables the button for them.
+    const hasTranslation = Boolean(translation?.translated_text);
+    const canSpeakTranslation = hasTranslation && isTtsAvailable(activeLanguage);
+    const spokenText = canSpeakTranslation
       ? (translation?.translated_text as string)
       : simplification.simplified_text;
-    const language = useKannada ? 'kn' : 'en';
+    const language = canSpeakTranslation ? activeLanguage : 'en';
 
     setIsTtsLoading(true);
     setTtsError(null);
@@ -367,7 +374,7 @@ export default function App() {
   /* ------------------------------------------------------------------ */
   const handleCopy = useCallback(async () => {
     const source =
-      activeLanguage === 'kn' && translation?.translated_text
+      activeLanguage !== 'en' && translation?.translated_text
         ? translation.translated_text
         : simplification?.simplified_text ?? '';
     if (!source) {
@@ -420,7 +427,13 @@ export default function App() {
 
   const canSimplify = Boolean(text.trim() || file) && !isSimplifying && !isReading;
   const canTranslate = Boolean(simplification) && !isTranslating;
-  const canReadAloud = Boolean(simplification) && !isTtsLoading;
+  // Read Aloud is disabled while the backend cannot voice the active language
+  // (Punjabi, Odia) so the user gets a clear reason instead of English audio.
+  const ttsUnavailableReason =
+    activeLanguage !== 'en' && !isTtsAvailable(activeLanguage)
+      ? UNAVAILABLE_LANGUAGES.find((language) => language.code === activeLanguage)?.reason ?? null
+      : null;
+  const canReadAloud = Boolean(simplification) && !isTtsLoading && !ttsUnavailableReason;
 
   return (
       <div className="relative flex h-full max-h-[600px] w-[400px] flex-col overflow-hidden rounded-xl bg-saral-yellow">
@@ -485,6 +498,8 @@ export default function App() {
               translatedLanguageLabel={
                 translation ? `Translation · ${translation.target_language.toUpperCase()}` : null
               }
+              translationWarnings={translation?.warnings ?? null}
+              ttsUnavailableReason={ttsUnavailableReason}
               facts={factSummary.facts}
               hiddenFacts={hiddenFacts}
               validationPassed={simplification.validation_passed}

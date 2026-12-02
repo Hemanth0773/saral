@@ -83,7 +83,7 @@ export const saralApi = {
     });
   },
 
-  /** `POST /api/translate` — English <-> Kannada only (backend enforced). */
+  /** `POST /api/translate` — supports all 12 Saral languages. */
   translate(text: string, sourceLanguage: string, targetLanguage: string): Promise<TranslationResponse> {
     return post<TranslationResponse>('/api/translate', {
       text,
@@ -92,7 +92,7 @@ export const saralApi = {
     });
   },
 
-  /** `POST /api/tts` — English and Kannada voices only (backend enforced). */
+  /** `POST /api/tts` — all languages the backend can render audio for. */
   synthesizeSpeech(text: string, language: string, speed = 1): Promise<TTSResponse> {
     return post<TTSResponse>('/api/tts', {
       text,

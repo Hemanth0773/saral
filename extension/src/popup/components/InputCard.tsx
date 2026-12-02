@@ -161,7 +161,7 @@ export default function InputCard({
 
           <p
             className="text-[10px] font-semibold text-saral-ink/55"
-            title="Saral's backend detects the language when it reads a document or a URL. Translation is currently available in English and Kannada."
+            title="Saral's backend detects the language when it reads a document or a URL. Translation supports all 12 Saral languages."
           >
             Language:{' '}
             <strong className="text-saral-ink">

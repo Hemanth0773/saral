@@ -249,6 +249,11 @@ export interface TranslationResponse {
   model_used: string;
   character_count: number;
   translated_character_count: number;
+  /**
+   * Non-fatal issues noticed during translation (missing numbers, terms, ...).
+   * A non-empty list is a warning, not an error: the translation is still valid.
+   */
+  warnings?: string[] | null;
 }
 
 /** `POST /api/tts` */

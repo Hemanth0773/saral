@@ -54,8 +54,12 @@ class TTSService:
 
     MAX_TEXT_LENGTH: int = settings.MAX_DOCUMENT_LENGTH
 
-    # Language voice mapping using Edge TTS voices
-    # Voice IDs verified against Edge TTS available voices
+    # Language voice mapping using Edge TTS voices.
+    # Voice IDs verified against the installed edge-tts voice list.
+    # Punjabi and Odia have no dedicated edge-tts neural voice; Punjabi is
+    # spoken by a multilingual voice, Odia is unsupported (see
+    # _UNSUPPORTED_VOICE_LANGS) and fails with a clear TTSVoiceError instead
+    # of silently producing audio in the wrong language.
     LANGUAGE_VOICE_MAP: Dict[str, str] = {
         "en": "en-US-AriaNeural",
         "kn": "kn-IN-GaganNeural",
@@ -64,12 +68,29 @@ class TTSService:
         "ta": "ta-IN-PallaviNeural",
         "ml": "ml-IN-SobhanaNeural",
         "mr": "mr-IN-AarohiNeural",
-        "bn": "bn-IN-TanishNeural",
+        "bn": "bn-IN-TanishaaNeural",
         "gu": "gu-IN-DhwaniNeural",
-        "pa": "pa-IN-GaganNeural",
+        # No pa-IN voice exists; a multilingual voice renders Punjabi text.
+        "pa": "en-US-AndrewMultilingualNeural",
+        # No or-IN voice exists and no installed voice can render Odia text.
         "or": "or-IN-ChinmayNeural",
         "ur": "ur-IN-GulNeural",
     }
+
+    # Languages with no usable edge-tts voice. Requests for these raise
+    # TTSVoiceError so the API returns a clear "voice unavailable" message
+    # rather than generating incorrect-language audio.
+    _UNSUPPORTED_VOICE_LANGS = {"or"}
+
+    # Multilingual voices that can render languages without a dedicated voice
+    # (currently Punjabi). edge-tts intermittently returns NoAudioReceived for
+    # these, so generate_speech retries across the list before failing.
+    _MULTILINGUAL_FALLBACK_VOICES = [
+        "en-US-AndrewMultilingualNeural",
+        "en-US-AvaMultilingualNeural",
+        "en-US-BrianMultilingualNeural",
+        "en-US-EmmaMultilingualNeural",
+    ]
 
     def __new__(cls) -> 'TTSService':
         """Singleton pattern to ensure TTS engine is initialized only once."""
@@ -197,6 +218,13 @@ class TTSService:
         validated_text = self._validate_text(text)
         validated_lang = self._validate_language(language)
 
+        # Refuse languages with no usable voice instead of generating audio in
+        # the wrong language.
+        if validated_lang in self._UNSUPPORTED_VOICE_LANGS and not voice:
+            raise TTSVoiceError(
+                f"No text-to-speech voice is available for language '{validated_lang}'."
+            )
+
         # Determine voice
         selected_voice = voice or self.LANGUAGE_VOICE_MAP[validated_lang]
 
@@ -210,13 +238,45 @@ class TTSService:
 
         start_time = time.time()
 
+        # Voices to try, in order. Languages without a dedicated voice (Punjabi)
+        # fall back to the multilingual voices, which intermittently return
+        # NoAudioReceived and so are retried.
+        if voice:
+            candidate_voices = [selected_voice]
+        elif validated_lang == "pa":
+            candidate_voices = list(self._MULTILINGUAL_FALLBACK_VOICES)
+        else:
+            candidate_voices = [selected_voice]
+
+        rate = f"{speed:+.0f}%" if speed and speed != 1.0 else "+0%"
+        last_error: Optional[Exception] = None
+        used_voice = selected_voice
+
         try:
-            communicate = edge_tts.Communicate(
-                validated_text,
-                selected_voice,
-                rate=f"{speed:+.0f}%" if speed and speed != 1.0 else "+0%",
-            )
-            await communicate.save(file_path)
+            for candidate in candidate_voices:
+                used_voice = candidate
+                try:
+                    communicate = edge_tts.Communicate(
+                        validated_text,
+                        candidate,
+                        rate=rate,
+                    )
+                    await communicate.save(file_path)
+                except Exception as e:
+                    last_error = e
+                    logger.warning(
+                        f"TTS voice '{candidate}' failed for language "
+                        f"'{validated_lang}': {e}"
+                    )
+                    continue
+                if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
+                    break
+                last_error = TTSServiceUnavailableError("Audio file was empty")
+            else:
+                # All candidate voices failed.
+                raise (last_error or TTSServiceUnavailableError(
+                    "Audio file was not generated"
+                ))
 
             generation_time = int((time.time() - start_time) * 1000)
 
@@ -236,7 +296,7 @@ class TTSService:
 
             metadata = {
                 "language": validated_lang,
-                "voice": selected_voice,
+                "voice": used_voice,
                 "text_length": len(validated_text),
                 "file_size_bytes": file_size,
                 "duration_ms": generation_time,

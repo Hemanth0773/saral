@@ -83,7 +83,7 @@ SUPPORTED_LANGUAGES: List[LanguageInfo] = [
         "name": "Bengali",
         "native_name": "বাংলা",
         "rtl": False,
-        "tts_voice": "bn-IN-TanishNeural",
+        "tts_voice": "bn-IN-TanishaaNeural",
     },
     {
         "code": "gu",
@@ -99,7 +99,7 @@ SUPPORTED_LANGUAGES: List[LanguageInfo] = [
         "name": "Punjabi",
         "native_name": "ਪੰਜਾਬੀ",
         "rtl": False,
-        "tts_voice": "pa-IN-GaganNeural",
+        "tts_voice": "en-US-AndrewMultilingualNeural",
     },
     {
         "code": "or",
